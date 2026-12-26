@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn euchre</title>
+<meta name="claude:search" content="An interactive euchre trainer. A person works through seven short tap-to-answer lessons, then plays full games to ten points with a bear partner against a fox and an owl, with a coach that suggests moves and explains why. Looks like a teal felt card table on a plum background with illustrated playing cards. Also called a euchre tutorial, euchre practice game or trick-taking card game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#42152d;--deep:#2f0d20;--ink:#fff4e6;--soft:#e9c6cf;--felt:#0e6b67;--felt2:#0a5552;--rim:#c27a45;--rim2:#8d4f28;--gold:#ffd25e;--card:#fffdf6;--red:#c4182b;--blk:#1c2530}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni 72",Didot,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 16px/1.2 system-ui,-apple-system,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--ink);color:#3a1027;border-radius:12px;padding:11px 18px;box-shadow:0 3px 0 #b98f8f}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b98f8f}
+.btn.go{background:var(--gold);box-shadow:0 3px 0 #b98a1e}
+.btn.quiet{background:#6a2c4c;color:var(--ink);box-shadow:0 3px 0 var(--deep)}
+.btn svg{width:20px;height:20px;vertical-align:-4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;max-width:820px;margin:auto}
+header{display:flex;align-items:center;gap:8px;padding:8px 16px}
+header h1{font-size:25px;flex:1;white-space:nowrap}
+nav{display:flex;background:var(--deep);border-radius:12px;padding:3px}
+nav button{padding:0 13px;border-radius:9px;color:var(--soft);font-size:15px}
+nav button[aria-current=true]{background:var(--ink);color:#3a1027}
+main{flex:1;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column}
+/* cards */
+.c{display:block;width:100%;aspect-ratio:60/84;border-radius:10%/7%;background:var(--card);box-shadow:0 0 0 1px #0002,0 3px 6px #0005;overflow:hidden}
+.c svg,.bk svg{display:block;width:100%;height:100%}
+.c text{font-family:"Bodoni 72",Didot,Georgia,serif}
+/* table */
+.table{flex:1;display:flex;position:relative;margin:2px 10px 0;min-height:305px;border-radius:64px;background:var(--rim);border:3px solid var(--rim2);padding:9px;box-shadow:0 8px 0 var(--rim2),0 16px 22px #0006}
+.felt{position:relative;flex:1;min-height:281px;border-radius:50px;background:radial-gradient(circle at 50% 38%,#16827c,var(--felt) 45%,var(--felt2));box-shadow:inset 0 5px 12px #0006;overflow:hidden}
+</style>
+<div id="app">
+<header><h1>Euchre</h1><nav aria-label="Sections"><button id="n-learn" data-v="learn">Lessons</button><button id="n-play" data-v="play">Play</button><button id="n-rules" data-v="rules">Rules</button></nav></header>
+<main>
+
+<style>
+#learn .table{flex:none;min-height:0;border-radius:44px}
+#learn .felt{min-height:0;border-radius:32px;padding:16px 12px 18px;display:grid;gap:12px;justify-items:center}
+#steps{display:flex;gap:4px;padding:0 16px 8px}
+#steps button{flex:1;display:grid;align-items:center}
+#steps i{display:block;height:7px;border-radius:9px;background:#6f3453}
+#steps .done i{background:#d99aab}#steps [aria-current=true] i{background:var(--gold)}
+.say{padding:0 20px 14px}.say h2{font-size:32px;margin-bottom:7px}.say p{max-width:62ch}
+.row{display:flex;justify-content:center;gap:8px;width:100%}
+.row>*{flex:0 1 82px}
+.row button{padding:0;transition:transform .15s}
+.row button:hover{transform:translateY(-4px)}
+.row figure{margin:0;text-align:center;font-size:14px;line-height:1.25}.row figcaption{padding-top:5px}.row figure:only-child figcaption{margin-inline:-60px}
+.row .good .c{outline:4px solid var(--gold)}.row .bad{opacity:.45}
+.q{font-weight:700;text-align:center;font-size:17px;max-width:40ch}
+.picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#fb{margin:24px 20px 0;min-height:72px;max-width:62ch}
+#fb b{color:var(--gold)}
+.foot{display:flex;gap:10px;padding:10px 20px 22px}.foot .go{flex:1;max-width:360px}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:430px;justify-items:center;align-items:center;text-align:center;font-size:14px;line-height:1.2;row-gap:2px}
+.seats svg{width:62px;height:62px;display:block;margin:auto}
+.seats b{display:block;font-size:16px}
+.seats .n,.seats .s{grid-column:2}.seats .w{grid-column:1}.seats .e{grid-column:3}
+.you{background:var(--gold);color:#3a1027;border-radius:10px;padding:8px 14px}
+</style>
+<section id="learn"><div id="steps"></div><div id="lesson" style="display:contents"><div class="say"><h2>Open this in a web browser</h2><p>You’re seeing a file preview, and previews can’t run the game. Open the file in a browser app, or ask for the web link instead.</p></div></div></section>
+
+<style>
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 18px 7px}
+.score div:last-child{text-align:right}
+.score strong{font:400 27px/1 "Bodoni 72",Didot,Georgia,serif;margin-inline:5px}
+.score small{font-size:14px;color:var(--soft);display:block}
+.tr{background:var(--deep);border-radius:12px;padding:6px 12px;text-align:center;font-size:14px;line-height:1.25;min-height:46px;display:grid;align-content:center}
+.tr svg{width:18px;height:18px;vertical-align:-3px}
+.chip{background:var(--card);border-radius:6px;padding:2px 4px;display:inline-block;line-height:1}
+.seat{position:absolute;width:82px;text-align:center;font-size:14px;line-height:1.2;transition:opacity .3s}
+.seat>svg{width:58px;height:58px;display:block;margin:auto;border-radius:50%}
+.seat.on>svg{box-shadow:0 0 0 4px var(--gold)}
+.seat.out{opacity:.35}
+.seat b{display:block}
+.seat.p2{top:6px;left:50%;margin-left:-41px;display:grid}
+.seat.p1{left:3px;top:50%;margin-top:-52px}.seat.p3{right:3px;top:50%;margin-top:-52px}
+.bub{position:absolute;z-index:3;background:var(--ink);color:#3a1027;font-weight:700;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 2px 5px #0005}
+.p2 .bub{left:72px;top:10px}.p1 .bub{left:6px;top:-30px}.p3 .bub{right:6px;top:-30px}
+.dl{display:inline-block;background:var(--gold);color:#3a1027;border-radius:6px;padding:0 6px;font-weight:700;font-size:13px}
+.ctr{position:absolute;left:50%;top:92px;bottom:8px;width:min(52%,250px);transform:translateX(-50%)}
+.pl{position:absolute;width:clamp(46px,29%,62px)}
+.pl.a0{left:50%;bottom:0;translate:-50% 0}.pl.a2{left:50%;top:0;translate:-50% 0}
+.pl.a1{left:0;top:50%;translate:0 -50%}.pl.a3{right:0;top:50%;translate:0 -50%}
+.pl.a0,.pl.a2{z-index:1}
+.pl.win .c{outline:4px solid var(--gold)}
+.pl.new{animation:in .28s ease-out}
+@keyframes in{from{opacity:0;scale:1.35}}
+.up{position:absolute;left:50%;top:50%;translate:-50% -50%;width:78px;text-align:center;font-size:14px}
+.up>span+span{display:block;margin:5px -30px 0;white-space:nowrap}
+.res{position:absolute;inset:0;z-index:5;background:#083f3df2;display:grid;place-content:center;justify-items:center;text-align:center;gap:9px;padding:20px 34px}
+.res h2{font-size:34px}.res p{max-width:34ch}
+#coach{margin:17px 14px 0;display:flex;gap:10px;align-items:center;min-height:66px}
+#coach>svg{width:44px;height:44px;flex:none}
+#coach p{flex:1;font-size:15px;line-height:1.3}
+#coach button{flex:none;font-size:15px;padding:9px 12px}
+#hand{min-height:calc(min(92px,20vw - 8px)*1.4 + 36px);display:flex;justify-content:center;gap:5px;padding:6px 10px 4px}
+#hand button{flex:0 1 min(92px,calc(20% - 4px));padding:0;position:relative;transition:transform .15s;min-height:0}
+#hand button.no .c{filter:brightness(.62)}
+#hand button.tip{transform:translateY(-9px)}#hand button.tip .c{outline:4px solid var(--gold)}
+#hand button.bad{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#hand em{display:block;font:700 13px/1.5 system-ui,sans-serif;color:var(--gold);height:20px;text-align:center}
+#act{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:4px 12px 14px;min-height:64px}
+#act label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-weight:600}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+</style>
+<section id="play" hidden>
+<div class="score" id="score"></div>
+<div class="table"><div class="felt" id="felt"></div></div>
+<div id="coach" aria-live="polite"></div>
+<div id="hand"></div>
+<div id="act"></div>
+</section>
+
+<style>
+#rules{padding:6px 20px 40px;gap:30px;display:flex}
+#rules[hidden]{display:none}
+#rules h2{font-size:29px;margin-bottom:9px}
+#rules li{margin-bottom:7px}#rules ol{padding-left:22px;margin:0;max-width:64ch}
+.ord{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;max-width:620px;text-align:center;font-size:13px;line-height:1.2}
+.ord span{display:block;padding-top:5px}
+.sb{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sb button{background:#6a2c4c;border-radius:10px;padding:0 14px}
+.sb button[aria-pressed=true]{background:var(--ink);color:#3a1027}.sb svg{width:17px;height:17px;vertical-align:-3px}
+.pts{max-width:620px}.pts div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #71405a}
+.pts b{flex:none;white-space:nowrap;color:var(--gold)}
+.opt label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;max-width:60ch}.opt input{flex:none;margin:1px 0}
+.opt small{display:block;font-size:14px;color:var(--soft)}
+</style>
+<section id="rules" hidden>
+<div><h2>How a hand goes</h2><ol>
+<li>Each player gets five cards from a 24-card deck: nines up to aces. One more card is turned face up.</li>
+<li>Starting left of the dealer, each player passes or orders that card up. Ordering it makes its suit trump, and the dealer takes the card and discards one.</li>
+<li>If all four pass, the card is turned down and each player may name a different suit.</li>
+<li>The player left of the dealer leads. Follow the suit led if you can. If you can't, play anything.</li>
+<li>The highest trump wins the trick. With no trump played, the highest card of the suit led wins. The winner leads next.</li>
+<li>After five tricks, count points. The deal moves left. First team to 10 wins.</li></ol></div>
+<div><h2>Trump, strongest to weakest</h2><p>The jack of trump is the right bower. The other jack of the same colour joins the trump suit as the left bower.</p><div class="sb" id="sb"></div><div class="ord" id="ord"></div></div>
+<div class="pts"><h2>Points for the hand</h2>
+<div><span>Your side called trump and took 3 or 4 tricks</span><b>1 point</b></div>
+<div><span>Your side called trump and took all 5</span><b>2 points</b></div>
+<div><span>You went alone and took all 5</span><b>4 points</b></div>
+<div><span>The other side called trump but took fewer than 3 (a euchre)</span><b>2 points</b></div></div>
+<div><h2>Good habits</h2><ol>
+<li>Don't trump a trick your partner is already winning.</li>
+<li>If your side called trump and you hold the right bower, lead it to draw out the other trump.</li>
+<li>Lead aces outside trump early, before anyone runs out of that suit.</li>
+<li>Think twice before ordering a strong card into an opponent's hand.</li></ol></div>
+<div class="opt"><h2>Game options</h2>
+<label><input type="checkbox" id="o-stick"><span>Stick the dealer<small>If everyone passes twice, the dealer has to name trump. A common house rule. When off, the cards are dealt again.</small></span></label>
+<label><input type="checkbox" id="o-tags"><span>Label the bowers in my hand<small>Turn this off when you can spot them yourself.</small></span></label>
+<button class="btn quiet" id="o-new" data-a="new" style="margin-top:8px">Start a new game</button></div>
+</section>
+</main>
+</div>
+
+<script>
+{
+/* ---------- engine ---------- */
+const SU=['S','H','C','D'],SN={S:'spades',H:'hearts',C:'clubs',D:'diamonds'},RN={9:'9',10:'10',11:'jack',12:'queen',13:'king',14:'ace'},MATE={S:'C',C:'S',H:'D',D:'H'};
+const R=c=>parseInt(c),S=c=>c.slice(-1),nm=c=>RN[R(c)]+' of '+SN[S(c)];
+const isR=(c,t)=>R(c)===11&&S(c)===t,isL=(c,t)=>!!t&&R(c)===11&&S(c)===MATE[t];
+const eff=(c,t)=>isL(c,t)?t:S(c);
+const pow=(c,t,led)=>isR(c,t)?200:isL(c,t)?199:S(c)===t?100+R(c):eff(c,t)===led?R(c):0;
+const legal=(h,led,t)=>{const f=led?h.filter(c=>eff(c,t)===led):[];return f.length?f:h};
+const best=(tr,t)=>{const led=eff(tr[0].c,t);return tr.reduce((a,b)=>pow(b.c,t,led)>pow(a.c,t,led)?b:a)};
+const WHO=['You','Ruby','Bruno','Olive'];
+const mates=(a,b)=>a%2===b%2;
+const val=(c,t)=>isR(c,t)?3:isL(c,t)?2.5:{9:1,10:1.1,12:1.3,13:1.6,14:2}[R(c)];
+const strength=(h,t)=>{const tr=h.filter(c=>eff(c,t)===t);let v=0;for(const c of h)v+=eff(c,t)===t?val(c,t):R(c)===14?1:0;
+ const off=SU.filter(s=>s!==t&&!h.some(c=>eff(c,t)===s)).length;return v+(tr.length>1?off*.4:0)-(tr.length<2?1.5:0)};
+const lowKey=(c,h,t)=>(eff(c,t)===t?100+pow(c,t):R(c)+(R(c)===14?6:0)-(h.filter(x=>eff(x,t)===eff(c,t)).length===1?1.5:0));
+const lowest=(cs,h,t)=>cs.reduce((a,b)=>lowKey(b,h,t)<lowKey(a,h,t)?b:a);
+const discard=(h,t)=>lowest(h,h,t);
+const withUp=(h,u)=>{const x=[...h,u],d=discard(x,S(u));return x.filter(c=>c!==d)};
+function bidAdvice(G,p){
+ const u=G.up,h=G.hands[p];
+ if(G.phase==='bid1'){const t=S(u),mine=G.dealer===p,h2=mine?withUp(h,u):h;let v=strength(h2,t);
+  if(!mine)v+=mates(p,G.dealer)?val(u,t)*.4:-val(u,t)*.5;
+  return{t,h:h2,v,call:v>=5.4,alone:strength(h2,t)>=8.8}}
+ const o=SU.filter(s=>s!==S(u)).map(t=>({t,v:strength(h,t)})).sort((a,b)=>b.v-a.v)[0];
+ return{t:o.t,h,v:o.v,call:o.v>=5||(G.stick&&p===G.dealer),forced:o.v<5,alone:o.v>=8.8}}
+function playAdvice(G,p){
+ const t=G.trump,h=G.hands[p],tr=G.trick,isT=c=>eff(c,t)===t,out=x=>({c:x[0],why:x[1]});
+ if(!tr.length){
+  const T=h.filter(isT).sort((a,b)=>pow(b,t)-pow(a,t)),off=h.filter(c=>!isT(c)),seen=[...G.seen,...h];
+  const all=[...SU.flatMap(s=>[9,10,11,12,13,14].map(r=>r+s))].filter(isT).sort((a,b)=>pow(b,t)-pow(a,t));
+  const boss=T[0]&&!all.some(c=>pow(c,t)>pow(T[0],t)&&!seen.includes(c)),ours=mates(p,G.maker);
+  if(ours&&boss&&T.length>(G.maker===p?0:1))return out([T[0],'Your side called trump and nothing left can beat this card. Leading it pulls trump out of the other hands.']);
+  const A=off.filter(c=>R(c)===14).sort((a,b)=>off.filter(c=>S(c)===S(a)).length-off.filter(c=>S(c)===S(b)).length)[0];
+  if(A)return out([A,'An ace outside trump often wins if you lead it early, before anyone runs out of that suit.']);
+  if(G.maker===(p+2)%4&&T.length)return out([T[0],'Your partner called trump, so leading trump helps clear the way for them.']);
+  if(!off.length)return out([T[0],'You only have trump left, so lead your strongest.']);
+  const hi=off.reduce((a,b)=>R(b)>R(a)?b:a);
+  return out([hi,T.length?'Lead your best card outside trump and save trump for later.':'You have no trump, so lead your highest card and hope it holds up.'])}
+ const led=eff(tr[0].c,t),L=legal(h,led,t),w=best(tr,t),need=G.out<0?4:3,last=tr.length===need-1,win=L.filter(c=>pow(c,t,led)>pow(w.c,t,led));
+ const lo=lowest(L,h,t);
+ if(L.length===1)return out([lo,h.length===1?'It’s your last card.':'It’s your only '+SN[led].slice(0,-1)+', so you have to play it.']);
+ if(mates(p,w.p)&&(last||pow(w.c,t,led)>=14))return out([lo,'Your partner is already winning this trick. Throw your least useful card and keep the good ones.']);
+ if(win.length){win.sort((a,b)=>pow(a,t,led)-pow(b,t,led));
+  if(last)return out([win[0],'You play last, so win it with the cheapest card that does the job.']);
+  if(led!==t&&isT(win[0]))return out([win[0],'You can’t follow suit, so a small trump can take this trick.']);
+  return out([win[win.length-1],'Play your highest here so it’s harder for the next player to beat.'])}
+ return out([lo,'You can’t win this trick, so give up your lowest card.'])}
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const nx=(G,p)=>{p=(p+1)%4;return p===G.out?(p+1)%4:p};
+function deal(G){const d=shuffle(SU.flatMap(s=>[9,10,11,12,13,14].map(r=>r+s)));
+ Object.assign(G,{hands:[0,1,2,3].map(i=>d.slice(i*5,i*5+5)),up:d[20],phase:'bid1',turn:(G.dealer+1)%4,trump:null,maker:-1,out:-1,trick:[],tricks:[0,0,0,0],seen:[],say:{},pts:null,w:-1})}
+const fresh=o=>{const G={score:[0,0],dealer:3,stick:true,tags:true,...o};deal(G);return G};
+function pass(G,p){G.say={...G.say,[p]:'Pass'};if(p!==G.dealer){G.turn=(p+1)%4;return}
+ if(G.phase==='bid1'){G.phase='bid2';G.turn=(p+1)%4;G.say={}}else{G.phase='redeal'}}
+function begin(G){G.phase='play';G.turn=nx(G,G.dealer)}
+function call(G,p,t,alone){const r1=G.phase==='bid1';G.trump=t;G.maker=p;G.out=alone?(p+2)%4:-1;
+ G.say={[p]:(r1?(p===G.dealer?'I’ll pick it up':'Order it up'):'I call '+SN[t])+(alone?', alone':'')};
+ if(r1&&G.dealer!==G.out){const h=G.hands[G.dealer];h.push(G.up);if(G.dealer===0){G.phase='discard';G.turn=0;return}h.splice(h.indexOf(discard(h,t)),1)}
+ begin(G)}
+function play(G,p,c){const h=G.hands[p];h.splice(h.indexOf(c),1);if(G.trick.length)G.say={};G.trick.push({p,c});G.seen.push(c);
+ if(G.trick.length===(G.out<0?4:3)){G.w=best(G.trick,G.trump).p;G.tricks[G.w]++;G.phase='trickEnd';G.say={}}else G.turn=nx(G,p)}
+function endTrick(G){G.trick=[];if(G.hands[G.w].length){G.phase='play';G.turn=G.w;return}
+ const m=G.maker%2,n=G.tricks[m]+G.tricks[m+2],q=n<3?[1-m,2]:n<5?[m,1]:[m,G.out<0?2:4];
+ G.pts={team:q[0],n:q[1],took:n};G.score[q[0]]+=q[1];G.phase=G.score[q[0]]>=10?'gameEnd':'handEnd'}
+function ai(G){const p=G.turn;if(G.phase==='play')return play(G,p,playAdvice(G,p).c);const b=bidAdvice(G,p);b.call?call(G,p,b.t,b.alone):pass(G,p)}
+self.EUCHRE={fresh,deal,ai,endTrick,bidAdvice,playAdvice,legal,eff,pass,call,play,best,discard};
+
+/* ---------- drawing ---------- */
+const PA={H:'M10 18C3 12 1 9 1 6a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 6-9 12z',D:'M10 1l7 9-7 9-7-9z',S:'M10 1C14 6 19 8 19 12a4 4 0 0 1-8 1.5c0 2 .8 4 2.5 5.5h-7C8.2 17.5 9 15.5 9 13.5A4 4 0 0 1 1 12c0-4 5-6 9-11z',C:'M10 1a4.3 4.3 0 0 1 3.6 6.7 4.3 4.3 0 1 1-2.6 6.6c.1 1.8.9 3.4 2.3 4.7H6.7c1.4-1.3 2.2-2.9 2.3-4.7a4.3 4.3 0 1 1-2.6-6.6A4.3 4.3 0 0 1 10 1z'};
+const col=s=>s==='H'||s==='D'?'#c4182b':'#1c2530';
+const ic=s=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${PA[s]}" fill="${col(s)}"/></svg>`;
+const pip=(s,x,y,k)=>`<path d="${PA[s]}" fill="${col(s)}" transform="translate(${x-10*k} ${y-10*k}) scale(${k})"/>`;
+function court(r,s){const a=col(s),g='#f0b93a',k='#f6cda6',b=a==='#c4182b'?'#17706c':'#a63a55',eye='<circle cx="33" cy="47" r="1.4" fill="#2a1a1a"/><circle cx="42" cy="47" r="1.4" fill="#2a1a1a"/>';
+ const body=`<path d="M12 84c0-14 9-21 25-21s23 7 23 21z" fill="${a}"/><path d="M29 63l8.500 14 8.500-14z" fill="${g}"/><path d="M12 84c0-7 2-11 5-14l5 14zM60 84c0-7-1-11-3-14l-5 14z" fill="${b}"/>`;
+ if(r===11)return body+`<path d="M26 42c-3 8-1 15 2 17h19c3-2 5-9 2-17z" fill="#8a4b22"/><path d="M28 42h19v10c0 7-4 12-9.500 12S28 59 28 52z" fill="${k}"/>${eye}<path d="M34 56q3.500 3 7 0" stroke="#8c2f2f" stroke-width="1.600" fill="none"/><path d="M23 42c1-10 8-14 16-13 8 0 13 5 13 13z" fill="${b}"/><path d="M22 40h31v4.500H22z" fill="${g}"/><path d="M48 38C58 32 57 20 52 13c-6 6-8 16-4 25z" fill="${a}"/><path d="M48 38c2-8 4-15 4-22" stroke="#fff8" fill="none"/>`;
+ if(r===12)return body+`<path d="M24 46c0-12 6-15 13.500-15S51 34 51 46c0 9 3 14 1 20H23c-2-6 1-11 1-20z" fill="#d9822b"/><path d="M29 42q8-6 17 0v9c0 8-4 13-8.500 13S29 59 29 51z" fill="${k}"/>${eye}<path d="M35 56q2.500 2.500 5 0" stroke="#b3202f" stroke-width="2.200" fill="none"/><path d="M25 35l-2-14 8 6 6.500-10L44 27l8-6-2 14q-12-5-25 0z" fill="${g}"/><circle cx="37.500" cy="29" r="2.300" fill="${a}"/>`;
+ return body+`<path d="M27 38h21v14H27z" fill="${k}"/><path d="M25 44c0 14 3 27 12.500 29C47 71 50 58 50 44l-4 8q-8-4-17 0z" fill="#6d5a52"/><path d="M33 56.500q4.500 3 9 0" stroke="#e9a08d" stroke-width="2.200" fill="none"/>${eye}<path d="M24 39V20l7 7 6.500-11L44 27l7-7v19z" fill="${g}"/><path d="M24 34h27v5H24z" fill="${b}"/><circle cx="37.500" cy="28" r="2.300" fill="${a}"/>`}
+function card(c){const r=R(c),s=S(c),X=[25,37.5,50],Y=[13,32.5,52,71.5];let m='';
+ if(r===14)m=pip(s,37,48,1.75);else if(r>10)m=court(r,s);
+ else{for(const x of[25,50])for(const y of Y)m+=pip(s,x,y,.56);m+=r===9?pip(s,37.5,42,.56):pip(s,37.5,22.5,.56)+pip(s,37.5,62,.56)}
+ return`<span class="c" role="img" aria-label="${nm(c)}"><svg viewBox="0 0 60 84" aria-hidden="true">${m}<text x="${r===10?10:10.5}" y="18" text-anchor="middle" font-size="${r===10?17:20}" ${r===10?'textLength="16" lengthAdjust="spacingAndGlyphs"':''} fill="${col(s)}">${r<11?r:'JQKA'[r-11]}</text>${pip(s,10.5,28,.62)}</svg></span>`}
+const eyes=(y,d)=>`<circle cx="${40-d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${40+d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${41-d}" cy="${y-1}" r="1" fill="#fff"/><circle cx="${41+d}" cy="${y-1}" r="1" fill="#fff"/>`;
+const FACE=[0,
+ `<circle cx="40" cy="40" r="40" fill="#f3b8a0"/><path d="M14 80c2-16 12-20 26-20s24 4 26 20z" fill="#2c6e8f"/><path d="M14 14l20 14-15 18zM66 14L46 28l15 18z" fill="#c9481f"/><path d="M19 21l11 8-8 9zM61 21l-11 8 8 9z" fill="#3c1c1c"/><path d="M16 38q24-22 48 0Q58 58 40 68 22 58 16 38z" fill="#e2622b"/><path d="M16 38q14 2 24 18Q50 40 64 38 58 58 40 68 22 58 16 38z" fill="#fff1df"/>${eyes(42,11)}<ellipse cx="40" cy="61" rx="4.500" ry="3.500" fill="#22161a"/>`,
+ `<circle cx="40" cy="40" r="40" fill="#ffd25e"/><path d="M8 80c2-14 14-18 32-18s30 4 32 18z" fill="#b8323f"/><path d="M34 62h12v18H34z" fill="#fff1df"/><circle cx="19" cy="22" r="10" fill="#6d3f22"/><circle cx="61" cy="22" r="10" fill="#6d3f22"/><circle cx="19" cy="22" r="5" fill="#c98a5c"/><circle cx="61" cy="22" r="5" fill="#c98a5c"/><path d="M12 42c0-17 12-26 28-26s28 9 28 26-12 26-28 26S12 59 12 42z" fill="#84502c"/><ellipse cx="40" cy="52" rx="15" ry="12" fill="#e0b083"/>${eyes(38,12)}<ellipse cx="40" cy="47" rx="6" ry="4.200" fill="#22161a"/><path d="M33 55q7 6 14 0" stroke="#22161a" stroke-width="2" fill="none"/>`,
+ `<circle cx="40" cy="40" r="40" fill="#b9d8d2"/><path d="M12 80c0-34 8-60 28-60s28 26 28 60z" fill="#7a6a94"/><path d="M16 12q8 10 24 10T64 12q3 14-3 24H19Q13 26 16 12z" fill="#5d4d78"/><path d="M24 62q16-8 32 0v18H24z" fill="#e8dcc8"/><circle cx="28" cy="38" r="13" fill="#fff6e3"/><circle cx="52" cy="38" r="13" fill="#fff6e3"/><circle cx="28" cy="38" r="13" fill="none" stroke="#c4182b" stroke-width="2.500"/><circle cx="52" cy="38" r="13" fill="none" stroke="#c4182b" stroke-width="2.500"/>${eyes(38,11)}<path d="M40 44l5 6-5 8-5-8z" fill="#efa22f"/><path d="M29 68l5 4 6-4 6 4 5-4" stroke="#a08c74" stroke-width="2" fill="none"/>`];
+const av=i=>`<svg viewBox="0 0 80 80" aria-hidden="true">${FACE[i]}</svg>`;
+const $=i=>document.getElementById(i);
+
+/* ---------- lessons ---------- */
+const TX=(c,t)=>`<figure>${card(c)}<figcaption>${t}</figcaption></figure>`;
+const LS=[
+{t:'You have a partner',p:'Euchre is two against two, and your partner sits across from you. Everyone gets five cards, played one at a time in rounds called tricks. The side that names the trump suit has to win at least three of the five.',
+ top:`<div class="seats"><div class="n">${av(2)}<b>Bruno</b>your partner</div><div class="w">${av(1)}<b>Ruby</b>opponent</div><div class="e">${av(3)}<b>Olive</b>opponent</div><div class="s you"><b>You</b></div></div>`,
+ q:'Five tricks are played. How many make sure your side has won the most?',b:['Two','Three','Five'],ok:[1],y:'Three out of five is a majority, and it’s the number to aim for every hand.',n:'Not that one. You need more than half of five.'},
+{t:'Follow the suit that was led',p:'The first card of a trick sets its suit. If you have that suit, you must play it. If you don’t, any card is allowed.',
+ top:`<div class="row">${TX('13H','Ruby led')}${TX('10H','Bruno')}${TX('9H','Olive')}</div>`,q:'Your turn. Tap a card you’re allowed to play.',h:['14H','12C','9S','13D'],ok:[0],y:'You have a heart, so you must play it. Your ace is also the highest heart, so you win the trick.',n:'Hearts were led and you’re holding one, so you can’t play another suit yet.'},
+{t:'Trump beats everything else',p:'Each hand, one suit is trump. Any trump beats any card from the other three suits, even an ace. This time, clubs are trump.',
+ q:'Diamonds were led. Tap the card that wins the trick.',h:['14D','13D','9C','14S'],ok:[2],y:'Even the lowly 9 of clubs wins, because clubs are trump. The ace of spades is neither trump nor the suit led, so it can’t win.',n:'A strong card, but look for the club. Clubs are trump here.'},
+{t:'Meet the bowers',p:'Jacks are special in the trump suit. The jack of trump is the best card in the game, called the right bower. The other jack of the same colour is second best, called the left bower.',
+ top:`<div class="row">${TX('11S','Right bower, 1st')}${TX('11C','Left bower, 2nd')}${TX('14S','Ace, 3rd')}</div>`,q:'Now hearts are trump. Tap the left bower.',h:['14H','11D','11S','13H'],ok:[1],y:'Hearts are red, so the jack of diamonds becomes the left bower. It beats everything but the jack of hearts.',n:'Look for a jack that’s the same colour as hearts.'},
+{t:'The left bower changes suit',p:'This one trips up nearly every beginner. The left bower counts as a trump card in every way. It no longer belongs to the suit printed on it.',
+ top:`<div class="row">${TX('12H','Olive led')}</div>`,q:'Hearts are trump and a heart was led. Which card must you play?',h:['13D','11D','9C','14S'],ok:[1],y:'The jack of diamonds is a heart for this hand, so it’s the only card that follows suit.',n:'You do have a heart, in disguise. Which card is the left bower?'},
+{t:'Should you call trump?',p:'After the deal, one card is turned up. Players take turns to pass or to order it up, which makes its suit trump and gives the card to the dealer. A good hand to call on usually has three trump, with a bower or an ace among them.',
+ top:`<div class="row">${TX('10S','Turned up. Bruno deals.')}</div>`,show:['11S','14S','9S','14D','10H'],q:'This is your hand. What would you do?',b:['Order it up','Pass'],ok:[0],y:'You have three spades, including the right bower, and an ace on the side. Your partner also picks up a fourth spade.',n:'Passing is safe, but this hand is too good. Count your spades, and remember that Bruno gets the 10.'},
+{t:'Score to 10',p:'Call trump and take three or four tricks for 1 point, or all five for 2. Fall short and you’ve been euchred, so the other side gets 2. With a superb hand you can go alone, without your partner, for 4 points if you take all five.',
+ top:`<div class="row">${['11H','11D','14H','13H','14S'].map(c=>`<span>${card(c)}</span>`).join('')}</div>`,q:'You called trump, but your side took only two tricks. What happens?',b:['We score 1','They score 2','Nobody scores'],ok:[1],y:'That’s a euchre, the risk that comes with calling trump. You’re ready for a real game.',n:'Calling trump is a promise to take three tricks. Falling short has a price.'}];
+let L={i:0,done:[],pick:null},view='learn';
+function drawLesson(){const l=LS[L.i],good=L.pick!==null&&l.ok.includes(L.pick),end=L.i===LS.length-1;
+ $('steps').innerHTML=LS.map((x,i)=>`<button id="s${i}" data-l="${i}" class="${L.done.includes(i)?'done':''}" aria-current="${i===L.i}" aria-label="Lesson ${i+1}: ${x.t}"><i></i></button>`).join('');
+ const cl=i=>L.pick===null?'':l.ok.includes(i)&&good?'good':i===L.pick?'bad':'';
+ $('lesson').innerHTML=`<div class="say"><h2>${l.t}</h2><p>${l.p}</p></div><div class="table"><div class="felt">${l.top||''}${l.show?`<div class="row">${l.show.map(c=>`<span>${card(c)}</span>`).join('')}</div>`:''}<p class="q">${l.q}</p>${l.h?`<div class="row">${l.h.map((c,i)=>`<button id="k${i}" data-k="${i}" class="${cl(i)}">${card(c)}</button>`).join('')}</div>`:`<div class="picks">${l.b.map((b,i)=>`<button id="k${i}" data-k="${i}" class="btn ${good&&l.ok.includes(i)?'go':''}">${b}</button>`).join('')}</div>`}</div></div>
+ <p id="fb" aria-live="polite">${L.pick===null?'':good?'<b>That’s right.</b> '+l.y:'<b>Try again.</b> '+l.n}</p><div class="foot">${L.i?`<button class="btn quiet" id="lb" data-l="${L.i-1}">Back</button>`:''}${end?`<button class="btn ${good?'go':''}" id="ln" data-v="play">Play a game</button>`:`<button class="btn ${good?'go':'quiet'}" id="ln" data-l="${L.i+1}">${good?'Next lesson':'Skip'}</button>`}</div>`}
+
+/* ---------- game screen ---------- */
+let G=null,hist=[],tip=null,msg='',bad=null,alone=false,timer=0,shown=-1;
+const save=()=>{try{localStorage.setItem('euchre1',JSON.stringify({G,L,view}))}catch(e){}};
+const myTurn=()=>G.turn===0&&/bid|discard|play/.test(G.phase);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const order=h=>[...h].sort((a,b)=>{const t=G.trump,k=c=>{const s=eff(c,t);return(s===t?1000:{S:400,H:300,C:200,D:100}[s])+pow(c,t,s)};return k(b)-k(a)});
+const hand=(h,t)=>{const T=h.filter(c=>eff(c,t)===t),r=T.some(c=>isR(c,t)),l=T.some(c=>isL(c,t)),A=h.filter(c=>R(c)===14&&S(c)!==t).length;
+ return`${T.length||'no'} trump${r&&l?' with both bowers':r?' with the right bower':l?' with the left bower':''}${A?` and ${A===1?'an ace':A+' aces'} on the side`:''}`};
+function coach(){
+ if(msg)return msg;const t=G.trump,p=G.phase;
+ if(p==='bid1'&&G.turn===0)return G.dealer===0?`You’re the dealer. Pick up the ${nm(G.up)} to make ${SN[S(G.up)]} trump, or pass.`:`Do you want ${SN[S(G.up)]} as trump? If you order it up, ${G.dealer===2?'Bruno, your partner,':WHO[G.dealer]+', an opponent,'} gets the ${nm(G.up)}.`;
+ if(p==='bid2'&&G.turn===0)return G.stick&&G.dealer===0?'Everyone passed, so as dealer you have to name a trump suit.':`Nobody wanted ${SN[S(G.up)]}. You can name another suit, or pass.`;
+ if(p==='discard')return`You picked up the ${nm(G.up)}. Tap one card to discard.`;
+ if(p==='play'&&G.turn===0){if(!G.trick.length)return'You lead this trick. Tap any card.';
+  const led=eff(G.trick[0].c,t),f=G.hands[0].filter(c=>eff(c,t)===led);
+  if(!f.length)return`${cap(SN[led])} were led and you have none, so you can play anything${led!==t?', even trump':''}.`;
+  if(f.length===1&&isL(f[0],t))return`${cap(SN[led])} were led. Your ${nm(f[0])} is the left bower, so it counts as one and you must play it.`;
+  return`${cap(SN[led])} were led and you have ${f.length===1?'one':'some'}, so you must follow suit.`}
+ if(p==='trickEnd'){const w=G.trick.find(x=>x.p===G.w),led=eff(G.trick[0].c,t),y=G.w===0?'You win':WHO[G.w]+' wins';
+  return`${y} with the ${nm(w.c)}. ${isR(w.c,t)?'The right bower beats everything.':isL(w.c,t)?'It’s the left bower, the second-best trump.':S(w.c)===t?(led===t?'It was the highest trump played.':'Trump beats the suit that was led.'):`It was the highest ${SN[led].slice(0,-1)}, and nobody trumped it.`}`}
+ if(p==='redeal')return'Everyone passed twice, so nobody scores and the cards are dealt again.';
+ if(p==='handEnd'||p==='gameEnd')return p==='gameEnd'?'Play again whenever you like.':`${WHO[(G.dealer+1)%4]==='You'?'You deal':WHO[(G.dealer+1)%4]+' deals'} next.`;
+ if(G.out===0)return'Bruno is going alone, so you sit this hand out. Watch how he plays it.';
+ return WHO[G.turn]+' is thinking.'}
+function showTip(){if(tip){tip=null;msg='';return}
+ if(G.phase==='play'){const a=playAdvice(G,0);tip=a.c;msg=`Try the ${nm(a.c)}. ${a.why}`}
+ else if(G.phase==='discard'){const c=discard(G.hands[0],G.trump);tip=c;msg=`Drop the ${nm(c)}. Keep your trump and aces, and try to run out of a side suit so you can trump it later.`}
+ else{const b=bidAdvice(G,0),m=G.phase==='bid1',H=hand(b.h,b.t);tip=b.call?'call'+b.t:'pass';
+  msg=b.call?(b.forced&&!m?`${cap(SN[b.t])} is your best option, with ${H}.`:`${m?(G.dealer===0?'Pick it up':'Order it up'):'Call '+SN[b.t]}. You’d have ${H}.${b.alone?' That’s strong enough to go alone.':''}`):`Pass. ${m?'':cap(SN[b.t])+' is your best suit, but '}${m?'Y':'y'}ou’d have ${H}. That isn’t enough to count on three tricks${m&&G.dealer%2?', and an opponent would get the card':''}.`}}
+function draw(){
+ const f=document.activeElement?.id,t=G.trump,T=G.tricks,mt=myTurn(),un=G.phase==='play'&&mt?legal(G.hands[0],G.trick[0]&&eff(G.trick[0].c,t),t):null;
+ $('score').innerHTML=`<div>Us<strong>${G.score[0]}</strong><small>${T[0]+T[2]} trick${T[0]+T[2]===1?'':'s'}</small></div><div class="tr">${t?`<span><span class="chip">${ic(t)}</span> ${cap(SN[t])} are trump</span><span>${G.maker===0?'You':WHO[G.maker]} called it${G.out>=0?', alone':''}</span>`:'<span>No trump yet</span><span>First to 10 wins</span>'}</div><div><strong>${G.score[1]}</strong>Them<small>${T[1]+T[3]} trick${T[1]+T[3]===1?'':'s'}</small></div>`;
+ let h=[1,2,3].map(p=>`<div class="seat p${p} ${G.turn===p&&/bid|play/.test(G.phase)?'on':''} ${G.out===p?'out':''}">${av(p)}<b>${WHO[p]}</b>${G.dealer===p?'<span class="dl" style="justify-self:center">Dealer</span>':''}${G.say[p]?`<span class="bub">${G.say[p]}</span>`:''}</div>`).join('');
+ h+='<div class="ctr">';
+ if(/bid/.test(G.phase))h+=G.phase==='bid1'?`<div class="up">${card(G.up)}<span>${G.dealer===0?'You deal':WHO[G.dealer]+' deals'}</span></div>`:`<div class="up"><span class="c" style="margin:0;background:repeating-linear-gradient(45deg,#c44a5e 0 6px,#a63249 6px 12px);border:5px solid var(--card)"></span><span>Turned down</span></div>`;
+ h+=G.trick.map((x,i)=>`<div class="pl a${x.p} ${G.phase==='trickEnd'&&x.p===G.w?'win':''} ${i===G.trick.length-1&&G.seen.length!==shown?'new':''}">${card(x.c)}</div>`).join('')+'</div>';shown=G.seen.length;
+ if(G.pts&&/End/.test(G.phase)&&G.phase!=='trickEnd'){const q=G.pts,us=q.team===0,mu=G.maker%2===0,over=G.phase==='gameEnd';
+  h+=`<div class="res"><h2>${over?(us?'You win the game':'They win this one'):us?`${q.n} point${q.n>1?'s':''} for us`:`${q.n} point${q.n>1?'s':''} for them`}</h2><p>${mu?'Your side':'The other side'} called ${SN[t]} and took ${q.took} of 5 tricks. ${q.took<3?'That’s a euchre, worth 2 points to the defenders.':q.took===5?(G.out>=0?'All five, alone, is worth 4 points.':'Taking all five is worth 2 points.'):'Three or four tricks is worth 1 point.'}</p><p><b>Us ${G.score[0]}, them ${G.score[1]}</b></p></div>`}
+ $('felt').innerHTML=h;
+ $('coach').innerHTML=`${av(2)}<p>${coach()}</p>${mt?`<button class="btn quiet" id="tip" data-a="tip">${tip?'Hide tip':'Get a tip'}</button>`:''}`;
+ $('hand').innerHTML=order(G.hands[0]).map(c=>`<button id="h${c}" data-c="${c}" class="${(un&&!un.includes(c))||G.out===0?'no':''} ${tip===c?'tip':''} ${bad===c?'bad':''}">${G.tags&&t?`<em>${isR(c,t)?'Right':isL(c,t)?'Left':eff(c,t)===t?'Trump':''}</em>`:'<em></em>'}${card(c)}</button>`).join('');bad=null;
+ let a='';const p=G.phase,B=(id,k,x,c='')=>`<button class="btn ${c}" id="b-${id}" data-a="${k}">${x}</button>`,al=`<label><input type="checkbox" id="al" ${alone?'checked':''}>Go alone</label>`;
+ if(p==='bid1'&&mt)a=B('call','call'+S(G.up),G.dealer===0?'Pick it up':'Order it up',tip==='call'+S(G.up)?'go':'')+B('pass','pass','Pass',tip==='pass'?'go':tip?'':'')+al;
+ else if(p==='bid2'&&mt)a=SU.filter(s=>s!==S(G.up)).map(s=>B(s,'call'+s,ic(s)+' '+cap(SN[s]),tip==='call'+s?'go':'')).join('')+(G.stick&&G.dealer===0?'':B('pass','pass','Pass',tip==='pass'?'go':''))+al;
+ else if(p==='trickEnd')a=B('nxt','next',G.hands[G.w].length?'Next trick':'See the score','go');
+ else if(p==='redeal'||p==='handEnd')a=B('nxt','next','Deal the next hand','go');
+ else if(p==='gameEnd')a=B('nxt','new','Play again','go');
+ if(hist.length&&(mt||/End|redeal/.test(p)))a+=B('undo','undo','Undo','quiet');
+ $('act').innerHTML=a;if(f&&$(f)&&!$('play').hidden)$(f).focus({preventScroll:true});}
+function go(){clearTimeout(timer);draw();save();if(view==='play'&&G.turn!==0&&/bid|play/.test(G.phase))timer=setTimeout(()=>{ai(G);go()},G.phase==='play'?850:1050)}
+const act=fn=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift();msg='';tip=null;fn();alone=false;go()};
+function show(v,push){view=v;for(const x of['learn','play','rules']){$(x).hidden=x!==v;$('n-'+x).setAttribute('aria-current',x===v)}
+ if(push)try{location.hash=v}catch(e){}
+ scrollTo(0,0);if(v==='play')go();else{clearTimeout(timer);save()}}
+let rs='H';
+function rules(){$('sb').innerHTML=SU.map(s=>`<button id="r${s}" data-r="${s}" aria-pressed="${s===rs}"><span class="chip">${ic(s)}</span> ${cap(SN[s])}</button>`).join('');
+ $('ord').innerHTML=['11'+rs,'11'+MATE[rs],...[14,13,12,10,9].map(r=>r+rs)].map((c,i)=>`<div>${card(c)}<span>${['Right bower','Left bower'][i]||cap(RN[R(c)])}</span></div>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)return show(d.v,1);
+ if(d.l){L.i=+d.l;L.pick=null;drawLesson();save();return scrollTo(0,0)}
+ if(d.k){L.pick=+d.k;if(LS[L.i].ok.includes(L.pick)&&!L.done.includes(L.i))L.done.push(L.i);drawLesson();$('k'+d.k)?.focus({preventScroll:true});$('ln').scrollIntoView({block:'nearest'});return save()}
+ if(d.r){rs=d.r;rules();return $('r'+rs).focus()}
+ if(d.c){if(!myTurn())return;
+  if(G.phase==='discard')return act(()=>{const h=G.hands[0];h.splice(h.indexOf(d.c),1);begin(G)});
+  if(G.phase!=='play')return;
+  const led=G.trick[0]&&eff(G.trick[0].c,G.trump);
+  if(!legal(G.hands[0],led,G.trump).includes(d.c)){bad=d.c;tip=null;msg=isL(d.c,G.trump)?`That jack is the left bower, so it counts as trump. ${cap(SN[led])} were led, and you have one to play.`:`You can’t play that yet. ${cap(SN[led])} were led, so play one of the bright cards.`;return draw()}
+  return act(()=>play(G,0,d.c))}
+ const a=d.a;if(!a)return;
+ if(a==='tip'){showTip();return draw()}
+ if(a==='undo'){const o={stick:G.stick,tags:G.tags};G={...JSON.parse(hist.pop()),...o};msg='';tip=null;return go()}
+ if(a==='new'){G=fresh({stick:G.stick,tags:G.tags,dealer:Math.random()*4|0});hist=[];msg='';tip=null;return show('play',1)}
+ if(a==='next'){msg='';tip=null;if(G.phase==='trickEnd')endTrick(G);else{G.dealer=(G.dealer+1)%4;hist=[];deal(G)}return go()}
+ if(!myTurn())return;
+ if(a==='pass')return act(()=>pass(G,0));
+ if(a.startsWith('call'))act(()=>call(G,0,a.slice(4),alone))});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='al')alone=e.target.checked;if(i==='o-stick'||i==='o-tags'){G[i.slice(2)]=e.target.checked;save()}});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['learn','play','rules'].includes(v)&&v!==view)show(v)});
+function start(d){let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('euchre1'))}catch(e){}
+ G=s?.G||fresh({dealer:3});if(s?.L)L=s.L;$('o-stick').checked=G.stick;$('o-tags').checked=G.tags;drawLesson();rules();
+ const v=location.hash.slice(1);show(['learn','play','rules'].includes(v)?v:s?.view||'learn')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({G,L,view}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
