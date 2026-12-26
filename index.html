@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Learn euchre</title>
-<meta name="claude:search" content="An interactive euchre trainer. A person works through seven short tap-to-answer lessons, then plays full games to ten points with a bear partner against a fox and an owl, with a coach that suggests moves and explains why. Looks like a teal felt card table on a plum background with illustrated playing cards. Also called a euchre tutorial, euchre practice game or trick-taking card game.">
+<meta name="claude:search" content="An interactive euchre trainer. A person works through seven short tap-to-answer lessons, then plays full games to ten points with a bear partner against a fox and an owl, with a coach that suggests moves and explains why. Cards deal, slide and flip with sound effects. Looks like a teal felt card table on a plum background with illustrated playing cards. Also called a euchre tutorial, euchre practice game or trick-taking card game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#42152d;--deep:#2f0d20;--ink:#fff4e6;--soft:#e9c6cf;--felt:#0e6b67;--felt2:#0a5552;--rim:#c27a45;--rim2:#8d4f28;--gold:#ffd25e;--card:#fffdf6;--red:#c4182b;--blk:#1c2530}
@@ -38,8 +38,9 @@ section{flex:1;display:flex;flex-direction:column}
 .c svg,.bk svg{display:block;width:100%;height:100%}
 .c text{font-family:"Bodoni 72",Didot,Georgia,serif}
 /* table */
-.table{flex:1;display:flex;position:relative;margin:2px 10px 0;min-height:305px;border-radius:64px;background:var(--rim);border:3px solid var(--rim2);padding:9px;box-shadow:0 8px 0 var(--rim2),0 16px 22px #0006}
-.felt{position:relative;flex:1;min-height:281px;border-radius:50px;background:radial-gradient(circle at 50% 38%,#16827c,var(--felt) 45%,var(--felt2));box-shadow:inset 0 5px 12px #0006;overflow:hidden}
+.table{flex:1;display:flex;position:relative;margin:2px 10px 0;min-height:305px;border-radius:64px;z-index:1;background:repeating-linear-gradient(92deg,#0000 0 17px,#8d4f2830 17px 19px,#0000 19px 31px,#ffd9a81f 31px 33px),linear-gradient(#d68e57,var(--rim) 30%,#a9622f);border:3px solid var(--rim2);padding:9px;box-shadow:0 8px 0 var(--rim2),0 16px 22px #0006}
+.felt{position:relative;flex:1;min-height:281px;border-radius:50px;background:radial-gradient(circle at 50% 38%,#16827c,var(--felt) 45%,var(--felt2));box-shadow:inset 0 5px 12px #0006}
+.felt::before{content:"";position:absolute;inset:9px;border:1.5px dashed #ffffff2e;border-radius:42px;pointer-events:none}#learn .felt::before{inset:6px;border-radius:27px}
 </style>
 <div id="app">
 <header><h1>Euchre</h1><nav aria-label="Sections"><button id="n-learn" data-v="learn">Lessons</button><button id="n-play" data-v="play">Play</button><button id="n-rules" data-v="rules">Rules</button></nav></header>
@@ -58,6 +59,9 @@ section{flex:1;display:flex;flex-direction:column}
 .row button{padding:0;transition:transform .15s}
 .row button:hover{transform:translateY(-4px)}
 .row figure{margin:0;text-align:center;font-size:14px;line-height:1.25}.row figcaption{padding-top:5px}.row figure:only-child figcaption{margin-inline:-60px}
+.row.new>*,.picks.new>*{animation:rise .35s calc(var(--i,0)*60ms) ease-out both}@keyframes rise{from{transform:translateY(26px) rotate(5deg);opacity:0}}
+.row .good,.picks .good{animation:pop2 .5s ease-out}@keyframes pop2{40%{transform:translateY(-12px) scale(1.1)}}
+.row button.bad,.picks .bad{animation:sh .3s}
 .row .good .c{outline:4px solid var(--gold)}.row .bad{opacity:.45}
 .q{font-weight:700;text-align:center;font-size:17px;max-width:40ch}
 .picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -96,20 +100,44 @@ section{flex:1;display:flex;flex-direction:column}
 .pl.a1{left:0;top:50%;translate:0 -50%}.pl.a3{right:0;top:50%;translate:0 -50%}
 .pl.a0,.pl.a2{z-index:1}
 .pl.win .c{outline:4px solid var(--gold)}
-.pl.new{animation:in .28s ease-out}
-@keyframes in{from{opacity:0;scale:1.35}}
+.pl{transform:rotate(var(--t))}
+.a0{--t:-2deg;--x:0px;--y:170px}.a1{--t:-7deg;--x:-95px;--y:0px}.a2{--t:3deg;--x:0px;--y:-80px}.a3{--t:6deg;--x:95px;--y:0px}
+.pl.new{z-index:4;animation:in .38s cubic-bezier(.2,.8,.3,1.08)}
+@keyframes in{from{transform:translate(var(--x),var(--y)) rotate(calc(var(--t)*-4)) scale(var(--k,.6))}}
+.pl.win{z-index:2;animation:pop .45s ease-out}@keyframes pop{45%{transform:rotate(var(--t)) scale(1.16)}}
+.pl.bow::after{content:"";position:absolute;inset:0;border-radius:12px;border:4px solid var(--gold);opacity:0;animation:ring .7s .25s ease-out}
+@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(2)}}
+.pl.gone{transition:transform .34s ease-in,opacity .34s ease-in;transform:translate(var(--gx),var(--gy)) rotate(20deg) scale(.35);opacity:0}
+.wm{position:absolute;left:50%;top:calc(50% + 40px);width:120px;translate:-50% -50%;opacity:.13;pointer-events:none}.wm svg{display:block}.wm path{fill:#fff}
+.wm.new{animation:wm .7s ease-out}@keyframes wm{from{transform:scale(2.4);opacity:0}40%{opacity:.6}}
+.up.new>.c{animation:flip .45s .8s ease-out both}@keyframes flip{from{transform:scaleX(0) translateY(-14px)}60%{transform:scaleX(1) translateY(-14px)}}
+.fan{display:flex;justify-content:center;height:21px;margin-top:4px}
+.fan i{width:14px;height:20px;margin:0 -2.5px;border-radius:3px;border:1.5px solid var(--card);background:#b83a50;transform:rotate(var(--r)) translateY(var(--d));box-shadow:0 1px 2px #0005}
+.p2 .fan{position:absolute;left:-54px;top:17px;width:56px}
+.ey{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.seat.on>svg{animation:think 1.1s ease-in-out infinite}@keyframes think{50%{transform:translateY(-4px) rotate(3deg)}}
+.seat.hop>svg{animation:hop .6s ease-out}@keyframes hop{25%{transform:translateY(-14px) rotate(-7deg)}55%{transform:translateY(0) scale(1.08,.92)}75%{transform:translateY(-5px)}}
+.bub.new{animation:bub .3s cubic-bezier(.2,.9,.3,1.5)}@keyframes bub{from{transform:scale(.3);opacity:0}}
+.bump{display:inline-block;animation:bump .7s ease-out}@keyframes bump{40%{transform:scale(1.9);color:var(--gold)}}
+#snd{position:absolute;left:13px;bottom:11px;width:44px;height:44px;padding:11px;z-index:2;opacity:.8}#snd svg{display:block;width:22px;height:22px}
+.cf{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.cf i{position:absolute;top:-22px;width:9px;height:14px;border-radius:2px;animation:fall var(--s) var(--w) ease-in both}
+@keyframes fall{to{transform:translate(var(--m),460px) rotate(var(--q))}}
 .up{position:absolute;left:50%;top:50%;translate:-50% -50%;width:78px;text-align:center;font-size:14px}
 .up>span+span{display:block;margin:5px -30px 0;white-space:nowrap}
-.res{position:absolute;inset:0;z-index:5;background:#083f3df2;display:grid;place-content:center;justify-items:center;text-align:center;gap:9px;padding:20px 34px}
+.res{border-radius:inherit;position:absolute;inset:0;z-index:5;background:#083f3df2;display:grid;place-content:center;justify-items:center;text-align:center;gap:9px;padding:20px 34px}
+.res.new{animation:fade .35s ease-out}.res.new h2{animation:bub .5s .1s cubic-bezier(.2,.9,.3,1.5) both}@keyframes fade{from{opacity:0}}
 .res h2{font-size:34px}.res p{max-width:34ch}
 #coach{margin:17px 14px 0;display:flex;gap:10px;align-items:center;min-height:66px}
 #coach>svg{width:44px;height:44px;flex:none}
 #coach p{flex:1;font-size:15px;line-height:1.3}
 #coach button{flex:none;font-size:15px;padding:9px 12px}
-#hand{min-height:calc(min(92px,20vw - 8px)*1.4 + 36px);display:flex;justify-content:center;gap:5px;padding:6px 10px 4px}
-#hand button{flex:0 1 min(92px,calc(20% - 4px));padding:0;position:relative;transition:transform .15s;min-height:0}
+#hand{min-height:calc(min(92px,20vw - 8px)*1.4 + 36px);display:flex;justify-content:center;gap:5px;padding:6px 14px 8px}
+#hand button{flex:0 1 min(92px,calc(20% - 4px));padding:0;position:relative;transition:transform .15s;min-height:0;transform:translateY(var(--d)) rotate(var(--r))}
+#hand button.deal{animation:deal .42s calc(var(--i)*85ms) cubic-bezier(.2,.8,.3,1) both}@keyframes deal{from{transform:translate(var(--fx),-270px) rotate(-60deg) scale(.45);opacity:0}30%{opacity:1}}
+@media(hover:hover){#hand button:not(.no):hover{transform:translateY(calc(var(--d) - 6px)) rotate(var(--r))}}
 #hand button.no .c{filter:brightness(.62)}
-#hand button.tip{transform:translateY(-9px)}#hand button.tip .c{outline:4px solid var(--gold)}
+#hand button.tip{transform:translateY(calc(var(--d) - 10px)) rotate(var(--r))}#hand button.tip .c{outline:4px solid var(--gold)}
 #hand button.bad{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #hand em{display:block;font:700 13px/1.5 system-ui,sans-serif;color:var(--gold);height:20px;text-align:center}
@@ -161,6 +189,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
 <div class="opt"><h2>Game options</h2>
 <label><input type="checkbox" id="o-stick"><span>Stick the dealer<small>If everyone passes twice, the dealer has to name trump. A common house rule. When off, the cards are dealt again.</small></span></label>
 <label><input type="checkbox" id="o-tags"><span>Label the bowers in my hand<small>Turn this off when you can spot them yourself.</small></span></label>
+<label><input type="checkbox" id="o-snd"><span>Sound effects<small>You can also tap the speaker on the table.</small></span></label>
 <button class="btn quiet" id="o-new" data-a="new" style="margin-top:8px">Start a new game</button></div>
 </section>
 </main>
@@ -248,13 +277,22 @@ function card(c){const r=R(c),s=S(c),X=[25,37.5,50],Y=[13,32.5,52,71.5];let m=''
  if(r===14)m=pip(s,37,48,1.75);else if(r>10)m=court(r,s);
  else{for(const x of[25,50])for(const y of Y)m+=pip(s,x,y,.56);m+=r===9?pip(s,37.5,42,.56):pip(s,37.5,22.5,.56)+pip(s,37.5,62,.56)}
  return`<span class="c" role="img" aria-label="${nm(c)}"><svg viewBox="0 0 60 84" aria-hidden="true">${m}<text x="${r===10?10:10.5}" y="18" text-anchor="middle" font-size="${r===10?17:20}" ${r===10?'textLength="16" lengthAdjust="spacingAndGlyphs"':''} fill="${col(s)}">${r<11?r:'JQKA'[r-11]}</text>${pip(s,10.5,28,.62)}</svg></span>`}
-const eyes=(y,d)=>`<circle cx="${40-d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${40+d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${41-d}" cy="${y-1}" r="1" fill="#fff"/><circle cx="${41+d}" cy="${y-1}" r="1" fill="#fff"/>`;
+const eyes=(y,d)=>`<g class="ey"><circle cx="${40-d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${40+d}" cy="${y}" r="3.200" fill="#22161a"/><circle cx="${41-d}" cy="${y-1}" r="1" fill="#fff"/><circle cx="${41+d}" cy="${y-1}" r="1" fill="#fff"/></g>`;
 const FACE=[0,
  `<circle cx="40" cy="40" r="40" fill="#f3b8a0"/><path d="M14 80c2-16 12-20 26-20s24 4 26 20z" fill="#2c6e8f"/><path d="M14 14l20 14-15 18zM66 14L46 28l15 18z" fill="#c9481f"/><path d="M19 21l11 8-8 9zM61 21l-11 8 8 9z" fill="#3c1c1c"/><path d="M16 38q24-22 48 0Q58 58 40 68 22 58 16 38z" fill="#e2622b"/><path d="M16 38q14 2 24 18Q50 40 64 38 58 58 40 68 22 58 16 38z" fill="#fff1df"/>${eyes(42,11)}<ellipse cx="40" cy="61" rx="4.500" ry="3.500" fill="#22161a"/>`,
  `<circle cx="40" cy="40" r="40" fill="#ffd25e"/><path d="M8 80c2-14 14-18 32-18s30 4 32 18z" fill="#b8323f"/><path d="M34 62h12v18H34z" fill="#fff1df"/><circle cx="19" cy="22" r="10" fill="#6d3f22"/><circle cx="61" cy="22" r="10" fill="#6d3f22"/><circle cx="19" cy="22" r="5" fill="#c98a5c"/><circle cx="61" cy="22" r="5" fill="#c98a5c"/><path d="M12 42c0-17 12-26 28-26s28 9 28 26-12 26-28 26S12 59 12 42z" fill="#84502c"/><ellipse cx="40" cy="52" rx="15" ry="12" fill="#e0b083"/>${eyes(38,12)}<ellipse cx="40" cy="47" rx="6" ry="4.200" fill="#22161a"/><path d="M33 55q7 6 14 0" stroke="#22161a" stroke-width="2" fill="none"/>`,
  `<circle cx="40" cy="40" r="40" fill="#b9d8d2"/><path d="M12 80c0-34 8-60 28-60s28 26 28 60z" fill="#7a6a94"/><path d="M16 12q8 10 24 10T64 12q3 14-3 24H19Q13 26 16 12z" fill="#5d4d78"/><path d="M24 62q16-8 32 0v18H24z" fill="#e8dcc8"/><circle cx="28" cy="38" r="13" fill="#fff6e3"/><circle cx="52" cy="38" r="13" fill="#fff6e3"/><circle cx="28" cy="38" r="13" fill="none" stroke="#c4182b" stroke-width="2.500"/><circle cx="52" cy="38" r="13" fill="none" stroke="#c4182b" stroke-width="2.500"/>${eyes(38,11)}<path d="M40 44l5 6-5 8-5-8z" fill="#efa22f"/><path d="M29 68l5 4 6-4 6 4 5-4" stroke="#a08c74" stroke-width="2" fill="none"/>`];
 const av=i=>`<svg viewBox="0 0 80 80" aria-hidden="true">${FACE[i]}</svg>`;
 const $=i=>document.getElementById(i);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const confetti=n=>calm?'':`<div class="cf" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffd25e','#e2622b','#fff4e6','#d6455c','#5fc4b8'][i%5]};--s:${(1.5+Math.random()*1.4).toFixed(2)}s;--w:${(Math.random()*.9).toFixed(2)}s;--m:${Math.random()*90-45|0}px;--q:${Math.random()*1100-550|0}deg"></i>`).join('')}</div>`;
+/* sounds are synthesised, and only start after a tap */
+let ac=null;
+function wake(){try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+function sfx(k,at=0){if(!ac||ac.state!=='running'||G?.snd===false||document.hidden)return;const t=ac.currentTime+at,g=ac.createGain();g.connect(ac.destination);
+ if(k==='card'){const n=ac.createBuffer(1,ac.sampleRate*.07,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=n;f.type='bandpass';f.frequency.value=1500+Math.random()*700;f.Q.value=.7;g.gain.value=.4;s.connect(f);f.connect(g);s.start(t);return}
+ const N={win:[[523,0],[784,.09]],lose:[[330,0],[262,.12]],bower:[[392,0],[587,.06],[880,.12]],point:[[523,0],[659,.1],[784,.2]],game:[[523,0],[659,.13],[784,.26],[1047,.39],[784,.55],[1047,.68]],no:[[180,0]]}[k];
+ for(const[h,o]of N){const s=ac.createOscillator(),e=ac.createGain();s.type='triangle';s.frequency.value=h;e.gain.setValueAtTime(0,t+o);e.gain.linearRampToValueAtTime(.13,t+o+.012);e.gain.exponentialRampToValueAtTime(.001,t+o+.3);s.connect(e);e.connect(g);s.start(t+o);s.stop(t+o+.32)}}
 
 /* ---------- lessons ---------- */
 const TX=(c,t)=>`<figure>${card(c)}<figcaption>${t}</figcaption></figure>`;
@@ -274,15 +312,16 @@ const LS=[
  top:`<div class="row">${TX('10S','Turned up. Bruno deals.')}</div>`,show:['11S','14S','9S','14D','10H'],q:'This is your hand. What would you do?',b:['Order it up','Pass'],ok:[0],y:'You have three spades, including the right bower, and an ace on the side. Your partner also picks up a fourth spade.',n:'Passing is safe, but this hand is too good. Count your spades, and remember that Bruno gets the 10.'},
 {t:'Score to 10',p:'Call trump and take three or four tricks for 1 point, or all five for 2. Fall short and you’ve been euchred, so the other side gets 2. With a superb hand you can go alone, without your partner, for 4 points if you take all five.',
  top:`<div class="row">${['11H','11D','14H','13H','14S'].map(c=>`<span>${card(c)}</span>`).join('')}</div>`,q:'You called trump, but your side took only two tricks. What happens?',b:['We score 1','They score 2','Nobody scores'],ok:[1],y:'That’s a euchre, the risk that comes with calling trump. You’re ready for a real game.',n:'Calling trump is a promise to take three tricks. Falling short has a price.'}];
-let L={i:0,done:[],pick:null},view='learn';
-function drawLesson(){const l=LS[L.i],good=L.pick!==null&&l.ok.includes(L.pick),end=L.i===LS.length-1;
+let L={i:0,done:[],pick:null},view='learn',G=null;
+function drawLesson(nw){const N=nw?' new':'';const l=LS[L.i],good=L.pick!==null&&l.ok.includes(L.pick),end=L.i===LS.length-1;
  $('steps').innerHTML=LS.map((x,i)=>`<button id="s${i}" data-l="${i}" class="${L.done.includes(i)?'done':''}" aria-current="${i===L.i}" aria-label="Lesson ${i+1}: ${x.t}"><i></i></button>`).join('');
  const cl=i=>L.pick===null?'':l.ok.includes(i)&&good?'good':i===L.pick?'bad':'';
- $('lesson').innerHTML=`<div class="say"><h2>${l.t}</h2><p>${l.p}</p></div><div class="table"><div class="felt">${l.top||''}${l.show?`<div class="row">${l.show.map(c=>`<span>${card(c)}</span>`).join('')}</div>`:''}<p class="q">${l.q}</p>${l.h?`<div class="row">${l.h.map((c,i)=>`<button id="k${i}" data-k="${i}" class="${cl(i)}">${card(c)}</button>`).join('')}</div>`:`<div class="picks">${l.b.map((b,i)=>`<button id="k${i}" data-k="${i}" class="btn ${good&&l.ok.includes(i)?'go':''}">${b}</button>`).join('')}</div>`}</div></div>
+ $('lesson').innerHTML=`<div class="say"><h2>${l.t}</h2><p>${l.p}</p></div><div class="table"><div class="felt">${l.top||''}${l.show?`<div class="row${N}">${l.show.map((c,i)=>`<span style="--i:${i}">${card(c)}</span>`).join('')}</div>`:''}<p class="q">${l.q}</p>${l.h?`<div class="row${N}">${l.h.map((c,i)=>`<button style="--i:${i}" id="k${i}" data-k="${i}" class="${cl(i)}">${card(c)}</button>`).join('')}</div>`:`<div class="picks${N}">${l.b.map((b,i)=>`<button style="--i:${i}" id="k${i}" data-k="${i}" class="btn ${good&&l.ok.includes(i)?'go good':i===L.pick?'bad':''}">${b}</button>`).join('')}</div>`}</div>${good?confetti(end?70:22):''}</div>
  <p id="fb" aria-live="polite">${L.pick===null?'':good?'<b>That’s right.</b> '+l.y:'<b>Try again.</b> '+l.n}</p><div class="foot">${L.i?`<button class="btn quiet" id="lb" data-l="${L.i-1}">Back</button>`:''}${end?`<button class="btn ${good?'go':''}" id="ln" data-v="play">Play a game</button>`:`<button class="btn ${good?'go':'quiet'}" id="ln" data-l="${L.i+1}">${good?'Next lesson':'Skip'}</button>`}</div>`}
 
 /* ---------- game screen ---------- */
-let G=null,hist=[],tip=null,msg='',bad=null,alone=false,timer=0,shown=-1;
+let hist=[],tip=null,msg='',bad=null,alone=false,timer=0,shown=-1,dealt=false,busy=false,from=null,was={say:{},score:[0,0],ph:'',t:null};
+const opts=()=>({stick:G.stick,tags:G.tags,snd:G.snd});
 const save=()=>{try{localStorage.setItem('euchre1',JSON.stringify({G,L,view}))}catch(e){}};
 const myTurn=()=>G.turn===0&&/bid|discard|play/.test(G.phase);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -311,17 +350,27 @@ function showTip(){if(tip){tip=null;msg='';return}
  else{const b=bidAdvice(G,0),m=G.phase==='bid1',H=hand(b.h,b.t);tip=b.call?'call'+b.t:'pass';
   msg=b.call?(b.forced&&!m?`${cap(SN[b.t])} is your best option, with ${H}.`:`${m?(G.dealer===0?'Pick it up':'Order it up'):'Call '+SN[b.t]}. You’d have ${H}.${b.alone?' That’s strong enough to go alone.':''}`):`Pass. ${m?'':cap(SN[b.t])+' is your best suit, but '}${m?'Y':'y'}ou’d have ${H}. That isn’t enough to count on three tricks${m&&G.dealer%2?', and an opponent would get the card':''}.`}}
 function draw(){
+ const fresh1=G.phase!==was.ph,isNew=G.trick.length>0&&G.seen.length!==shown,D=dealt,pos={};dealt=false;for(const b of $('hand').children)pos[b.id]=b.offsetLeft;
+ const sc=i=>`<strong><span class="${G.score[i]>was.score[i]?'bump':''}">${G.score[i]}</span></strong>`;
  const f=document.activeElement?.id,t=G.trump,T=G.tricks,mt=myTurn(),un=G.phase==='play'&&mt?legal(G.hands[0],G.trick[0]&&eff(G.trick[0].c,t),t):null;
- $('score').innerHTML=`<div>Us<strong>${G.score[0]}</strong><small>${T[0]+T[2]} trick${T[0]+T[2]===1?'':'s'}</small></div><div class="tr">${t?`<span><span class="chip">${ic(t)}</span> ${cap(SN[t])} are trump</span><span>${G.maker===0?'You':WHO[G.maker]} called it${G.out>=0?', alone':''}</span>`:'<span>No trump yet</span><span>First to 10 wins</span>'}</div><div><strong>${G.score[1]}</strong>Them<small>${T[1]+T[3]} trick${T[1]+T[3]===1?'':'s'}</small></div>`;
- let h=[1,2,3].map(p=>`<div class="seat p${p} ${G.turn===p&&/bid|play/.test(G.phase)?'on':''} ${G.out===p?'out':''}">${av(p)}<b>${WHO[p]}</b>${G.dealer===p?'<span class="dl" style="justify-self:center">Dealer</span>':''}${G.say[p]?`<span class="bub">${G.say[p]}</span>`:''}</div>`).join('');
+ $('score').innerHTML=`<div>Us${sc(0)}<small>${T[0]+T[2]} trick${T[0]+T[2]===1?'':'s'}</small></div><div class="tr">${t?`<span><span class="chip">${ic(t)}</span> ${cap(SN[t])} are trump</span><span>${G.maker===0?'You':WHO[G.maker]} called it${G.out>=0?', alone':''}</span>`:'<span>No trump yet</span><span>First to 10 wins</span>'}</div><div>${sc(1)}Them<small>${T[1]+T[3]} trick${T[1]+T[3]===1?'':'s'}</small></div>`;
+ let h=(t?`<div class="wm ${was.t!==t?'new':''}">${ic(t)}</div>`:'')+[1,2,3].map(p=>`<div class="seat p${p} ${G.phase==='trickEnd'&&fresh1&&mates(p,G.w)?'hop':''} ${G.turn===p&&/bid|play/.test(G.phase)?'on':''} ${G.out===p?'out':''}">${av(p)}<b>${WHO[p]}</b>${G.dealer===p?'<span class="dl" style="justify-self:center">Dealer</span>':''}<span class="fan">${G.out===p?'':G.hands[p].map((_,i,a)=>{const m=i-(a.length-1)/2;return`<i style="--r:${m*9}deg;--d:${m*m*.7}px"></i>`}).join('')}</span>${G.say[p]?`<span class="bub ${was.say[p]!==G.say[p]?'new':''}">${G.say[p]}</span>`:''}</div>`).join('');
  h+='<div class="ctr">';
- if(/bid/.test(G.phase))h+=G.phase==='bid1'?`<div class="up">${card(G.up)}<span>${G.dealer===0?'You deal':WHO[G.dealer]+' deals'}</span></div>`:`<div class="up"><span class="c" style="margin:0;background:repeating-linear-gradient(45deg,#c44a5e 0 6px,#a63249 6px 12px);border:5px solid var(--card)"></span><span>Turned down</span></div>`;
- h+=G.trick.map((x,i)=>`<div class="pl a${x.p} ${G.phase==='trickEnd'&&x.p===G.w?'win':''} ${i===G.trick.length-1&&G.seen.length!==shown?'new':''}">${card(x.c)}</div>`).join('')+'</div>';shown=G.seen.length;
+ if(/bid/.test(G.phase))h+=G.phase==='bid1'?`<div class="up ${D?'new':''}">${card(G.up)}<span>${G.dealer===0?'You deal':WHO[G.dealer]+' deals'}</span></div>`:`<div class="up"><span class="c" style="margin:0;background:repeating-linear-gradient(45deg,#c44a5e 0 6px,#a63249 6px 12px);border:5px solid var(--card)"></span><span>Turned down</span></div>`;
+ h+=G.trick.map((x,i)=>`<div class="pl a${x.p} ${G.phase==='trickEnd'&&x.p===G.w?'win':''} ${i===G.trick.length-1&&isNew?'new'+(eff(x.c,t)===t&&R(x.c)===11?' bow':''):''}">${card(x.c)}</div>`).join('')+'</div>';shown=G.seen.length;
  if(G.pts&&/End/.test(G.phase)&&G.phase!=='trickEnd'){const q=G.pts,us=q.team===0,mu=G.maker%2===0,over=G.phase==='gameEnd';
-  h+=`<div class="res"><h2>${over?(us?'You win the game':'They win this one'):us?`${q.n} point${q.n>1?'s':''} for us`:`${q.n} point${q.n>1?'s':''} for them`}</h2><p>${mu?'Your side':'The other side'} called ${SN[t]} and took ${q.took} of 5 tricks. ${q.took<3?'That’s a euchre, worth 2 points to the defenders.':q.took===5?(G.out>=0?'All five, alone, is worth 4 points.':'Taking all five is worth 2 points.'):'Three or four tricks is worth 1 point.'}</p><p><b>Us ${G.score[0]}, them ${G.score[1]}</b></p></div>`}
+  h+=`<div class="res ${fresh1?'new':''}">${us&&fresh1?confetti(over?110:36):''}<h2>${over?(us?'You win the game':'They win this one'):(q.took<3?'Euchre!<br>':'')+`${q.n} point${q.n>1?'s':''} for ${us?'us':'them'}`}</h2><p>${mu?'Your side':'The other side'} called ${SN[t]} and took ${q.took} of 5 tricks. ${q.took<3?'That’s a euchre, worth 2 points to the defenders.':q.took===5?(G.out>=0?'All five, alone, is worth 4 points.':'Taking all five is worth 2 points.'):'Three or four tricks is worth 1 point.'}</p><p><b>Us ${G.score[0]}, them ${G.score[1]}</b></p></div>`}
+ h+=`<button id="snd" data-a="snd" aria-pressed="${G.snd!==false}" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4e6" stroke-width="2.2" stroke-linecap="round"><path d="M3 9v6h4l5 5V4L7 9z" fill="#fff4e6" stroke-linejoin="round"/>${G.snd===false?'<path d="M16 9l6 6M22 9l-6 6"/>':'<path d="M16 9q2.500 3 0 6M19 6q5 6 0 12"/>'}</svg></button>`;
  $('felt').innerHTML=h;
  $('coach').innerHTML=`${av(2)}<p>${coach()}</p>${mt?`<button class="btn quiet" id="tip" data-a="tip">${tip?'Hide tip':'Get a tip'}</button>`:''}`;
- $('hand').innerHTML=order(G.hands[0]).map(c=>`<button id="h${c}" data-c="${c}" class="${(un&&!un.includes(c))||G.out===0?'no':''} ${tip===c?'tip':''} ${bad===c?'bad':''}">${G.tags&&t?`<em>${isR(c,t)?'Right':isL(c,t)?'Left':eff(c,t)===t?'Trump':''}</em>`:'<em></em>'}${card(c)}</button>`).join('');bad=null;
+ $('hand').innerHTML=order(G.hands[0]).map((c,i,a)=>`<button style="--i:${i};--r:${(i-(a.length-1)/2)*2.5}deg;--d:${((i-(a.length-1)/2)**2*1.6).toFixed(1)}px;--fx:${[0,-120,0,120][G.dealer]}px" id="h${c}" data-c="${c}" class="${(un&&!un.includes(c))||G.out===0?'no':''} ${tip===c?'tip':''} ${bad===c?'bad':''} ${D?'deal':''}">${G.tags&&t?`<em>${isR(c,t)?'Right':isL(c,t)?'Left':eff(c,t)===t?'Trump':''}</em>`:'<em></em>'}${card(c)}</button>`).join('');bad=null;
+ if(!D&&!calm)for(const b of $('hand').children){const o=pos[b.id];if(o!==undefined&&Math.abs(o-b.offsetLeft)>2&&b.animate)b.animate([{translate:(o-b.offsetLeft)+'px 0'},{translate:'0 0'}],{duration:280,easing:'ease-out'})}
+ if(isNew){const x=G.trick[G.trick.length-1],el=$('felt').querySelector('.pl.new');
+  if(x.p===0&&from&&el){const q=el.parentNode.getBoundingClientRect(),w=el.offsetWidth;el.style.setProperty('--x',from.left+from.width/2-q.left-q.width/2+'px');el.style.setProperty('--y',from.top+from.height/2-q.bottom+el.offsetHeight/2+'px');el.style.setProperty('--k',from.width/w)}
+  sfx('card');if(eff(x.c,t)===t&&R(x.c)===11)sfx('bower',.15)}
+ if(D)for(let i=0;i<5;i++)sfx('card',i*.085+.05);
+ if(fresh1){if(G.phase==='trickEnd')sfx(G.w%2?'lose':'win',.3);else if(G.phase==='gameEnd')sfx(G.pts.team?'lose':'game');else if(G.phase==='handEnd')sfx(G.pts.team?'lose':'point')}
+ from=null;was={say:{...G.say},score:[...G.score],ph:G.phase,t};
  let a='';const p=G.phase,B=(id,k,x,c='')=>`<button class="btn ${c}" id="b-${id}" data-a="${k}">${x}</button>`,al=`<label><input type="checkbox" id="al" ${alone?'checked':''}>Go alone</label>`;
  if(p==='bid1'&&mt)a=B('call','call'+S(G.up),G.dealer===0?'Pick it up':'Order it up',tip==='call'+S(G.up)?'go':'')+B('pass','pass','Pass',tip==='pass'?'go':tip?'':'')+al;
  else if(p==='bid2'&&mt)a=SU.filter(s=>s!==S(G.up)).map(s=>B(s,'call'+s,ic(s)+' '+cap(SN[s]),tip==='call'+s?'go':'')).join('')+(G.stick&&G.dealer===0?'':B('pass','pass','Pass',tip==='pass'?'go':''))+al;
@@ -330,37 +379,41 @@ function draw(){
  else if(p==='gameEnd')a=B('nxt','new','Play again','go');
  if(hist.length&&(mt||/End|redeal/.test(p)))a+=B('undo','undo','Undo','quiet');
  $('act').innerHTML=a;if(f&&$(f)&&!$('play').hidden)$(f).focus({preventScroll:true});}
-function go(){clearTimeout(timer);draw();save();if(view==='play'&&G.turn!==0&&/bid|play/.test(G.phase))timer=setTimeout(()=>{ai(G);go()},G.phase==='play'?850:1050)}
+function go(){clearTimeout(timer);const wait=dealt&&!calm?700:0;draw();save();if(view==='play'&&G.turn!==0&&/bid|play/.test(G.phase))timer=setTimeout(()=>{ai(G);go()},wait+(G.phase==='play'?900:1050))}
 const act=fn=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift();msg='';tip=null;fn();alone=false;go()};
 function show(v,push){view=v;for(const x of['learn','play','rules']){$(x).hidden=x!==v;$('n-'+x).setAttribute('aria-current',x===v)}
  if(push)try{location.hash=v}catch(e){}
- scrollTo(0,0);if(v==='play')go();else{clearTimeout(timer);save()}}
+ scrollTo(0,0);if(v==='play'){if(G.phase==='bid1'&&!Object.keys(G.say).length)dealt=true;go()}else{clearTimeout(timer);save()}}
 let rs='H';
 function rules(){$('sb').innerHTML=SU.map(s=>`<button id="r${s}" data-r="${s}" aria-pressed="${s===rs}"><span class="chip">${ic(s)}</span> ${cap(SN[s])}</button>`).join('');
  $('ord').innerHTML=['11'+rs,'11'+MATE[rs],...[14,13,12,10,9].map(r=>r+rs)].map((c,i)=>`<div>${card(c)}<span>${['Right bower','Left bower'][i]||cap(RN[R(c)])}</span></div>`).join('')}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;wake();const d=b.dataset;
  if(d.v)return show(d.v,1);
- if(d.l){L.i=+d.l;L.pick=null;drawLesson();save();return scrollTo(0,0)}
- if(d.k){L.pick=+d.k;if(LS[L.i].ok.includes(L.pick)&&!L.done.includes(L.i))L.done.push(L.i);drawLesson();$('k'+d.k)?.focus({preventScroll:true});$('ln').scrollIntoView({block:'nearest'});return save()}
+ if(d.l){L.i=+d.l;L.pick=null;drawLesson(1);save();return scrollTo(0,0)}
+ if(d.k){L.pick=+d.k;if(LS[L.i].ok.includes(L.pick)&&!L.done.includes(L.i))L.done.push(L.i);drawLesson();sfx(LS[L.i].ok.includes(L.pick)?'win':'no');$('k'+d.k)?.focus({preventScroll:true});$('ln').scrollIntoView({block:'nearest'});return save()}
  if(d.r){rs=d.r;rules();return $('r'+rs).focus()}
  if(d.c){if(!myTurn())return;
   if(G.phase==='discard')return act(()=>{const h=G.hands[0];h.splice(h.indexOf(d.c),1);begin(G)});
   if(G.phase!=='play')return;
   const led=G.trick[0]&&eff(G.trick[0].c,G.trump);
-  if(!legal(G.hands[0],led,G.trump).includes(d.c)){bad=d.c;tip=null;msg=isL(d.c,G.trump)?`That jack is the left bower, so it counts as trump. ${cap(SN[led])} were led, and you have one to play.`:`You can’t play that yet. ${cap(SN[led])} were led, so play one of the bright cards.`;return draw()}
-  return act(()=>play(G,0,d.c))}
+  if(!legal(G.hands[0],led,G.trump).includes(d.c)){bad=d.c;tip=null;msg=isL(d.c,G.trump)?`That jack is the left bower, so it counts as trump. ${cap(SN[led])} were led, and you have one to play.`:`You can’t play that yet. ${cap(SN[led])} were led, so play one of the bright cards.`;sfx('no');return draw()}
+  from=b.querySelector('.c').getBoundingClientRect();return act(()=>play(G,0,d.c))}
  const a=d.a;if(!a)return;
+ if(a==='snd'){G.snd=G.snd===false;$('o-snd').checked=G.snd;save();draw();return sfx('win')}
  if(a==='tip'){showTip();return draw()}
- if(a==='undo'){const o={stick:G.stick,tags:G.tags};G={...JSON.parse(hist.pop()),...o};msg='';tip=null;return go()}
- if(a==='new'){G=fresh({stick:G.stick,tags:G.tags,dealer:Math.random()*4|0});hist=[];msg='';tip=null;return show('play',1)}
- if(a==='next'){msg='';tip=null;if(G.phase==='trickEnd')endTrick(G);else{G.dealer=(G.dealer+1)%4;hist=[];deal(G)}return go()}
+ if(a==='undo'){const o=opts();G={...JSON.parse(hist.pop()),...o};msg='';tip=null;return go()}
+ if(a==='new'){G=fresh({...opts(),dealer:Math.random()*4|0});hist=[];msg='';tip=null;return show('play',1)}
+ if(a==='next'){msg='';tip=null;if(G.phase==='trickEnd'){const w=G.w,end=()=>{busy=false;endTrick(G);go()};if(calm)return end();busy=true;sfx('card');
+   const to=document.querySelector(w?'.seat.p'+w+'>svg':'#coach').getBoundingClientRect();for(const x of document.querySelectorAll('.pl')){const q=x.getBoundingClientRect();x.style.setProperty('--gx',to.left+to.width/2-q.left-q.width/2+'px');x.style.setProperty('--gy',to.top+to.height/2-q.top-q.height/2+'px');x.classList.remove('new');x.classList.add('gone')}
+   return setTimeout(end,330)}
+  G.dealer=(G.dealer+1)%4;hist=[];deal(G);dealt=true;return go()}
  if(!myTurn())return;
  if(a==='pass')return act(()=>pass(G,0));
  if(a.startsWith('call'))act(()=>call(G,0,a.slice(4),alone))});
-document.addEventListener('change',e=>{const i=e.target.id;if(i==='al')alone=e.target.checked;if(i==='o-stick'||i==='o-tags'){G[i.slice(2)]=e.target.checked;save()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='al')alone=e.target.checked;if(i==='o-stick'||i==='o-tags'||i==='o-snd'){G[i.slice(2)]=e.target.checked;save()}});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['learn','play','rules'].includes(v)&&v!==view)show(v)});
 function start(d){let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('euchre1'))}catch(e){}
- G=s?.G||fresh({dealer:3});if(s?.L)L=s.L;$('o-stick').checked=G.stick;$('o-tags').checked=G.tags;drawLesson();rules();
+ G=s?.G||fresh({dealer:3});if(s?.L)L=s.L;$('o-stick').checked=G.stick;$('o-tags').checked=G.tags;$('o-snd').checked=G.snd!==false;drawLesson(1);rules();
  const v=location.hash.slice(1);show(['learn','play','rules'].includes(v)?v:s?.view||'learn')}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G,L,view}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
