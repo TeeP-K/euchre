@@ -1,4 +1,4 @@
-// signed-distance renderer for three felted-toy animal busts
+// signed-distance renderer for the four animal characters, in everyday clothes or as playing-card royalty
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -25,14 +25,16 @@ S float hsh(int x,int y,int z){unsigned n=x*73856093u^y*19349663u^z*83492791u;n=
 S float noi(V p){int x=floorf(p.x),y=floorf(p.y),z=floorf(p.z);float f=p.x-x,g=p.y-y,h=p.z-z;f=f*f*(3-2*f);g=g*g*(3-2*g);h=h*h*(3-2*h);
  return mixf(mixf(mixf(hsh(x,y,z),hsh(x+1,y,z),f),mixf(hsh(x,y+1,z),hsh(x+1,y+1,z),f),g),mixf(mixf(hsh(x,y,z+1),hsh(x+1,y,z+1),f),mixf(hsh(x,y+1,z+1),hsh(x+1,y+1,z+1),f),g),h);}
 typedef struct{float yaw,pitch,roll,lid,low,mouth,smile,brow,browy,gx,gy,ear,wide,wink;}P;
-static P K;static int who,ST;
+static P K;static int who,ST,CR,SUIT; // CR: 0 everyday clothes, 11 jack, 12 queen, 13 king
 #define RGB(h) v(powf(((h>>16)&255)/255.f,2.2f),powf(((h>>8)&255)/255.f,2.2f),powf((h&255)/255.f,2.2f))
 static V C1,C2,C3,C4,C5,C6,DK,WH,IR,GO;
+static V RB,RB2;static const unsigned RC[4]={0x26398c,0xa80d2c,0xc9661a,0x135f43};
 static void pal(){DK=RGB(0x1d1518);WH=RGB(0xfffaf2);GO=RGB(0xdc9c34);
  if(who==0){C1=RGB(0x8a5230);C2=RGB(0xe9c39a);C3=RGB(0x232b45);C4=RGB(0xc98a63);C5=RGB(0x4a2917);IR=RGB(0x5a3216);}
  if(who==1){C1=RGB(0xe8692a);C2=RGB(0xfff0dc);C3=RGB(0xb3122f);C4=RGB(0xf0a58c);C5=RGB(0x3a1c1a);IR=RGB(0x3f8a4a);}
  if(who==3){C1=RGB(0x8b8f98);C2=RGB(0xf4efe8);C3=RGB(0x2f5d45);C4=RGB(0xd9a79a);C5=RGB(0x2b2730);IR=RGB(0x6b4a26);}
- if(who==2){C1=RGB(0x8f7bb0);C2=RGB(0xf6ead9);C3=RGB(0x523c7c);C4=RGB(0xb8a5d2);C5=RGB(0x47356a);IR=RGB(0xe39a1c);}}
+ if(who==2){C1=RGB(0x8f7bb0);C2=RGB(0xf6ead9);C3=RGB(0x523c7c);C4=RGB(0xb8a5d2);C5=RGB(0x47356a);IR=RGB(0xe39a1c);}
+ RB=RGB(RC[SUIT]);RB2=mul(RB,.45f);if(CR)C3=RB;}
 S H eye(V p,float sx,V c,float R,V lidc,float tilt){ // eyeball with lids
  V q=sub(p,c);float w=K.wide,r=R*(1+.12f*w);float d=len(q)-r;if(d>.25f)return mk(d,WH,1);
  V g=nrm(v(K.gx*.5f-sx*.10f,K.gy*.45f,1));V n=nrm(q);float a=acosf(cl(dot(n,g),-1,1));
@@ -45,7 +47,26 @@ S H eye(V p,float sx,V c,float R,V lidc,float tilt){ // eyeball with lids
  if(K.low>.95f){float arc=t.y-(r*.30f-t.x*t.x*1.9f/r);h=un(h,mk(len(q)-r*1.09f,mix(who==3?C2:DK,lidc,q.z>0?ss(.018f,.036f,fabsf(arc)+(fabsf(t.x)>r*.78f?1:0)):1),0));}
  else if(K.low>0){float a2=mixf(-1.2f,.25f,K.low);float p2=(t.y*cosf(a2)-t.z*sinf(a2));h=su(h,mk(fmaxf(len(q)-r*1.09f,p2),mix(lidc,DK,K.low>.7f&&fabsf(p2)<.022f?.8f:0),0),.012f);}
  return h;}
-S H headf(V p){
+S float ringd(V p,float R,float fl,float th,float lo,float hi){float q=sqrtf(p.x*p.x+p.z*p.z)-(R+fl*p.y);return fmaxf(fabsf(q)-th,fmaxf(lo-p.y,p.y-hi));}
+S H hat(V p,H h){
+ if(CR==13||CR==12){int k=CR==13;float R=k?.47f:.37f;V q=rx(sub(p,k?v(0,.80f,.10f):v(0,who==2?.80f:.74f,.10f)),.10f);if(len(sub(q,v(0,.3f,0)))>1.25f)return un(h,mk(len(sub(q,v(0,.3f,0)))-1.0f,GO,.9f));
+  int n=k?8:9;float a=atan2f(q.x,q.z),st=6.28318f/n,id=roundf(a/st),f=fabsf(a/st-id)*2;float hi=k?.17f+.40f*powf(1-f,1.25f):.10f+(.24f+.20f*fmaxf(0,cosf(a)))*powf(1-f,1.6f);
+  H c=mk(ringd(q,R,.20f,.032f,-.02f,hi)*.55f,GO,.9f);c=un(c,mk(tory(sub(q,v(0,0,0)),R,.050f),GO,.9f));c=un(c,mk(tory(sub(q,v(0,.15f,0)),R+.03f,.034f),GO,.9f));
+  c=un(c,mk(ell(sub(q,v(0,.10f,0)),v(R*.98f,k?.36f:.20f,R*.98f)),RB,.12f));
+  float top=k?.60f:.38f+.20f*fmaxf(0,cosf(id*st)),rr=R+.20f*top;V b=v(sinf(id*st)*rr,top,cosf(id*st)*rr);c=un(c,mk(len(sub(q,b))-(k?.068f:.052f),k?GO:RGB(0xfdf3ea),k?.9f:.8f));
+  float a2=a-st*.0f;float i2=roundf(a2/st)*st;V j=v(sinf(i2)*(R+.055f),.075f,cosf(i2)*(R+.055f));c=un(c,mk(len(sub(q,j))-.050f,((int)roundf(a/st)&1)?RGB(0xe8f4ff):mul(RB,1.7f),1));
+  return un(h,c);}
+ if(CR==11){V q=rz(sub(p,v(.03f,.74f,.04f)),.16f);H c=mk(ell(sub(q,v(.05f,.13f,-.03f)),v(.70f,.27f,.62f)),mul(RB,1.0f),.10f);float an=atan2f(q.x,q.z);c.d-=.016f*sinf(an*14)*ss(.05f,.3f,sqrtf(q.x*q.x+q.z*q.z));
+  c=su(c,mk(tory(v(q.x,q.y*1.0f,q.z*1.06f),.55f,.075f),GO,.9f),.01f);
+  // plume
+  V a=v(-.42f,.12f,.42f);float best=9,tt=0;V pr=a;for(int i=1;i<=7;i++){float t=i/7.f;V b=v(-.42f-.62f*sinf(t*1.9f),.12f+.92f*t-.10f*t*t,.42f-.55f*t);V ba=sub(b,pr),pa=sub(q,pr);float u=cl(dot(pa,ba)/dot(ba,ba),0,1);V e=sub(pa,mul(ba,u));float tm=(i-1+u)/7;float wd=.035f+.17f*sinf(powf(tm,.7f)*3.0f);float d=sqrtf(e.x*e.x+e.y*e.y+e.z*e.z*5)-wd;if(d<best){best=d;tt=len(e)/wd;}pr=b;}
+  float bar=.5f+.5f*sinf(q.y*60+q.x*40);c=un(c,mk(best*.45f,mul(mix(RGB(0xfff6e2),RGB(0xf0c98a),.35f*bar*ss(.1f,.8f,tt)+(tt<.14f?.6f:0)),1),.06f));
+  c=un(c,mk(len(sub(q,v(-.40f,.06f,.45f)))-.10f,mul(RB,1.7f),1));c=un(c,mk(torz(rx(ry(sub(q,v(-.40f,.06f,.47f)),.7f),0),.10f,.028f),GO,.9f));
+  return un(h,c);}
+ return h;}
+S H headf0(V p);
+S H headf(V p){H h=headf0(p);return CR&&p.y>.2f?hat(p,h):h;}
+S H headf0(V p){
  float ax=fabsf(p.x),sx=p.x<0?-1:1;V m=v(ax,p.y,p.z);H h;float fz=1;
  if(who==0){
   h=mk(ell(p,v(1.02f,.93f,.90f)),C1,0);h=su(h,mk(ell(sub(m,v(.5f,-.32f,.25f)),v(.52f,.42f,.5f)),C1,0),.2f);
@@ -97,11 +118,31 @@ S H headf(V p){
  V ec=who==0?v(sx*.36f,.13f,.745f):(who==1||who==3)?v(sx*.38f,.10f,.63f):v(sx*.37f,.04f,.70f);
  float R=who==2?.245f:.185f;if(ST==6)R*=who==2?.94f:.93f;h=un(h,eye(p,sx,ec,R,who==2?C4:who==3?C5:C1,who==1?.28f:-.05f-.2f*K.brow));
  if(who==1||who==2){float L=(K.low>.95f)?.75f:K.lid;if(K.wink>0&&sx>0)L=1;float el=mixf(.62f,-.35f,L),RR=R*(1+.12f*K.wide)*1.08f;for(int i=0;i<3;i++){float a=.55f+.30f*i;V d0=nrm(v(sx*sinf(a),el*(1-.12f*i)+.05f,cosf(a)*.95f));V b=add(ec,mul(d0,RR));V tip=add(b,mul(nrm(v(sx*(.55f+.32f*i),.62f-.20f*i-.75f*L,.45f)),R*.55f));h=un(h,mk(rcone(p,b,tip,.021f,.007f),RGB(0x1a0d12),.2f));}}
- if(who==1){V fl=v(p.x+.60f,p.y-.62f,p.z-.42f);fl=ry(fl,.5f);float a=atan2f(fl.y,fl.x),rr=len(v(fl.x,fl.y,0));if(len(fl)<.5f){float pet=ell(fl,v(.17f+.045f*cosf(a*5),.17f+.045f*cosf(a*5),.07f));h=un(h,mk(pet,mix(RGB(0xf2c14e),RGB(0xd81f45),ss(.04f,.07f,rr)),.12f));h=un(h,mk(len(sub(fl,v(0,0,.05f)))-.055f,GO,.6f));}
+ if(who==1){V fl=v(p.x+.60f,p.y-.62f,p.z-.42f);fl=ry(fl,.5f);float a=atan2f(fl.y,fl.x),rr=len(v(fl.x,fl.y,0));if(!CR&&len(fl)<.5f){float pet=ell(fl,v(.17f+.045f*cosf(a*5),.17f+.045f*cosf(a*5),.07f));h=un(h,mk(pet,mix(RGB(0xf2c14e),RGB(0xd81f45),ss(.04f,.07f,rr)),.12f));h=un(h,mk(len(sub(fl,v(0,0,.05f)))-.055f,GO,.6f));}
   h=un(h,mk(len(sub(m,v(.87f,-.56f,.16f)))-.055f,GO,.9f));}
  if(who==2){V g=sub(m,v(.37f,.04f,.90f));h=un(h,mk(torz(g,.335f,.028f),GO,.9f));h=un(h,mk(rcone(m,v(0,.12f,.98f),v(.06f,.09f,.97f),.025f,.025f),GO,.9f));}
  return h;}
-S H bodyf(V p){
+S H robe(V p){
+ float ax=fabsf(p.x),y=p.y;V sh=RGB(0xfaf6ee);int fr=p.z>-.1f;H b=mk(ell(sub(p,v(0,-1.95f,-.12f)),v(1.42f,1.12f,.80f)),RB,.10f);
+ if(CR==13){ // velvet robe, ermine cape, gold chain
+  if(fr&&ax<.26f){b.c=mix(GO,RGB(0xfff0c4),ss(.4f,.6f,.5f+.5f*sinf(y*26)*sinf(p.x*26)));b.g=.35f;}else if(fr&&ax<.33f){b.c=GO;b.g=.9f;b.d-=.03f;}
+  V q=rx(sub(p,v(0,-1.10f,-.04f)),-.22f);float R=sqrtf(q.x*q.x+q.z*q.z);float e=fmaxf(len(v(R-.62f,(q.y+.45f*(R-.62f))*1.9f,0))-.36f,-9);e=e*.6f-.02f*(noi(mul(p,9))-.5f);
+  float an=atan2f(q.x,q.z);float row=floorf(R*4.2f),ph=an*9/6.28318f*2+(((int)row)&1?.5f:0);float fx=ph-floorf(ph)-.5f,fy=R*4.2f-row-.5f;float sp=ss(.10f,.16f,sqrtf(fx*fx*1.6f+fy*fy*.35f));V ec=mix(RGB(0x1d1518),sh,R>.55f?sp:1);b=un(b,mk(e,ec,.03f));
+  for(int i=-3;i<=3;i++){float t=i*.24f;b=un(b,mk(len(sub(p,v(t,-1.80f+.9f*t*t,.74f-.25f*t*t)))-.066f,GO,.9f));}
+  b=un(b,mk(ell(sub(p,v(0,-1.98f,.78f)),v(.17f,.17f,.06f)),GO,.9f));b=un(b,mk(ell(sub(p,v(0,-1.98f,.83f)),v(.10f,.10f,.05f)),mul(RB,1.7f),1));}
+ else{ // doublet with slashed sleeves and a ruff
+  float s=.5f+.5f*sinf(ax*24+y*2);if(ax>.62f){b.c=mix(RB,GO,ss(.55f,.8f,s));b.d-=.03f*s;b.g=.2f;}else{b.c=mul(RB,.85f);if(fr&&ax<.03f)b.c=RB2;if(fr&&ax>.55f){b.c=GO;b.g=.8f;}}
+  for(int i=0;i<4;i++)b=un(b,mk(len(sub(p,v(0,-1.42f-.21f*i,.60f+.05f*i)))-.05f,GO,.9f));
+  V q=rx(sub(p,v(0,-1.02f,-.02f)),-.20f);float an=atan2f(q.x,q.z),R=sqrtf(q.x*q.x+q.z*q.z);float w=sinf(an*15)*.055f*ss(.4f,.8f,R);b=un(b,mk(fmaxf(fabsf(q.y+w+.25f*(R-.5f))-.055f,fabsf(R-.55f)-.32f)*.6f-.012f,mix(sh,RGB(0xd9d2e6),.5f+.5f*sinf(an*15)),.04f));}
+ return b;}
+S H bodyf0(V p);
+S H bodyf(V p){if(CR==13||CR==11)return robe(p);H b=bodyf0(p);
+ if(CR==12){ // standing lace collar behind the head, gold edge
+  V q=rx(sub(p,v(0,-.55f,-.50f)),.18f);float a=atan2f(q.x,q.y),R=sqrtf(q.x*q.x+q.y*q.y);float edge=1.38f+.07f*fabsf(sinf(a*7));float d=fmaxf(fabsf(q.z-.10f*R*R*.5f)-.022f,R-edge);d=fmaxf(d,-1.0f-q.y);
+  V c=mix(RB,mul(RB,1.8f),ss(.3f,.7f,.5f+.5f*sinf(a*28)));float g=.15f;if(R>edge-.10f){c=GO;g=.9f;}else if(R>edge-.17f){c=RGB(0xfaf6ee);}
+  b=un(b,mk(d*.7f,c,g));V s=v(fabsf(p.x),p.y,p.z);H pf=mk(ell(sub(s,v(.98f,-1.72f,-.12f)),v(.46f,.50f,.46f)),mix(RB,GO,ss(.75f,.95f,.5f+.5f*sinf(p.x*22+p.y*5))),.2f);b=su(b,pf,.05f);}
+ return b;}
+S H bodyf0(V p){
  float ax=fabsf(p.x);V c0=C3;V sh=RGB(0xfaf6ee);float y=p.y;H b=mk(ell(sub(p,v(0,-1.78f,-.12f)),who==1?v(1.0f,.96f,.68f):who==2?v(1.04f,.97f,.70f):v(1.14f,.99f,.74f)),C3,.10f);int fr=p.z>-.1f;
  if(who==0){ // dinner jacket: satin lapels, white shirt, gold bow tie
   float V0=cl(.36f*(y+1.95f)/.85f,0,.5f);if(fr&&ax<V0){b.c=sh;if(ax<.012f)b.c=mul(sh,.7f);}
@@ -150,14 +191,14 @@ static int shade(V o,V d,V*out,AO*ao_){float t=2.2f;H h;int i;for(i=0;i<130;i++)
  if(ST==4&&h.g<.5f){V r=sub(d,mul(n,2*dot(d,n)));c=add(c,mul(env(r),.09f));}
  *out=c;return 1;}
 S float tone(float x){x*=.52f;x=(x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f);return powf(cl(x,0,1),1/2.2f);}
-int main(int n,char**a){who=atoi(a[1]);int N=atoi(a[2]),AA=atoi(a[3]);ST=atoi(a[4]);float*f=(float*)&K;for(int i=0;i<14;i++)f[i]=i+5<n?atof(a[i+5]):0;pal();
+int main(int n,char**a){who=atoi(a[1]);int N=atoi(a[2]),AA=atoi(a[3]);ST=atoi(a[4]);if(n>20){CR=atoi(a[19]);SUIT=atoi(a[20]);}float*f=(float*)&K;for(int i=0;i<14;i++)f[i]=i+5<n?atof(a[i+5]):0;pal();
  for(int k=0;k<NF;k++){float y=1-2*(k+.5f)/NF,r=sqrtf(1-y*y),t=k*2.399963f;fib[k]=v(cosf(t)*r,y,sinf(t)*r);}
- int M=N*AA;V*col=calloc(M*M,sizeof(V));AO*ao=calloc(M*M,sizeof(AO));unsigned char*al=calloc(M*M,1),*ed=calloc(M*M,1);V o=v(0,.12f,6.2f);
- for(int y=0;y<M;y++)for(int x=0;x<M;x++){float u=(x+.5f)/M*2-1,w=1-(y+.5f)/M*2;if(w<-.02f){float R=.80f,cy=-.14f;if(u*u+(w-cy)*(w-cy)>R*R&&w<cy)continue;}
-  V d=nrm(v(u*.292f,w*.292f-.075f,-1));V c;if(shade(o,d,&c,&ao[y*M+x])){int i=y*M+x;al[i]=1;col[i]=v(tone(c.x),tone(c.y),tone(c.z));}}
+ int M=N*AA;V*col=calloc(M*M,sizeof(V));AO*ao=calloc(M*M,sizeof(AO));unsigned char*al=calloc(M*M,1),*ed=calloc(M*M,1);V o=v(0,.12f,6.2f);float zm=CR?.352f:.292f,sf=CR?-.052f:-.075f;
+ for(int y=0;y<M;y++)for(int x=0;x<M;x++){float u=(x+.5f)/M*2-1,w=1-(y+.5f)/M*2;if(!CR&&w<-.02f){float R=.80f,cy=-.14f;if(u*u+(w-cy)*(w-cy)>R*R&&w<cy)continue;}
+  V d=nrm(v(u*zm,w*zm+sf,-1));V c;if(shade(o,d,&c,&ao[y*M+x])){int i=y*M+x;al[i]=1;col[i]=v(tone(c.x),tone(c.y),tone(c.z));}}
  if(ST==2||ST==3||ST==6){int R=(int)(M/224.f*(ST==2?1.0f:ST==6?.62f:.72f)+.5f);if(R<1)R=1;int g=R>2?2:1;unsigned char*e0=calloc(M*M,1);
   for(int y=g;y<M-g;y++)for(int x=g;x<M-g;x++){int i=y*M+x;if(!al[i])continue;int q[4]={i+g,i-g,i+g*M,i-g*M};for(int k=0;k<4;k++){int j=q[k];if(!al[j]){e0[i]=1;break;}float dz=fabsf(ao[i].z-ao[j].z);V da=sub(ao[i].al,ao[j].al);if(dz>(ST==6?.10f:.07f)||(ST!=6&&dot(ao[i].n,ao[j].n)<.55f)||(ST==3&&len(da)>.16f)||(ST==2&&len(da)>.30f)){e0[i]=1;break;}}}
   for(int y=0;y<M;y++)for(int x=0;x<M;x++)if(e0[y*M+x])for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){int X=x+i,Y=y+j;if(i*i+j*j<=R*R&&X>=0&&Y>=0&&X<M&&Y<M)ed[Y*M+X]=1;}
-  for(int i=0;i<M*M;i++)if(ed[i]){float w=1-(i/M)/(float)M*2,u=(i%M)/(float)M*2-1;if(w<-.02f&&u*u+(w+.14f)*(w+.14f)>.64f&&w<-.14f){if(!al[i])continue;}al[i]=1;float gy=.5f+.5f*sinf(u*5+w*7);V kc=ao[i].al;col[i]=ST==6?v(.10f+.18f*sqrtf(kc.x),.05f+.10f*sqrtf(kc.y),.08f+.10f*sqrtf(kc.z)):ST==2?v(.13f,.05f,.10f):mix(v(.72f,.48f,.20f),v(1,.88f,.58f),gy);}}
+  for(int i=0;i<M*M;i++)if(ed[i]){float w=1-(i/M)/(float)M*2,u=(i%M)/(float)M*2-1;if(!CR&&w<-.02f&&u*u+(w+.14f)*(w+.14f)>.64f&&w<-.14f){if(!al[i])continue;}al[i]=1;float gy=.5f+.5f*sinf(u*5+w*7);V kc=ao[i].al;col[i]=ST==6?v(.10f+.18f*sqrtf(kc.x),.05f+.10f*sqrtf(kc.y),.08f+.10f*sqrtf(kc.z)):ST==2?v(.13f,.05f,.10f):mix(v(.72f,.48f,.20f),v(1,.88f,.58f),gy);}}
  unsigned char*im=malloc(N*N*4);for(int y=0;y<N;y++)for(int x=0;x<N;x++){V s=v(0,0,0);float k=0;for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){int q=(y*AA+j)*M+x*AA+i;if(al[q]){s=add(s,col[q]);k++;}}unsigned char*q=im+4*(y*N+x);if(k>0){q[0]=s.x/k*255;q[1]=s.y/k*255;q[2]=s.z/k*255;}else q[0]=q[1]=q[2]=0;q[3]=k/(AA*AA)*255;}
  fwrite(im,1,N*N*4,stdout);return 0;}

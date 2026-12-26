@@ -11,6 +11,7 @@
 - Tips and undo on Easy only. Only Medium games count on the leaderboard. Games with friends don't count.
 - Up to four people online; the computer plays empty seats.
 - Characters: 3D cartoon style (`final.py 6`). Bruno and Remy are male, Ruby and Olive are female, and their clothes match.
+- Cards: Bruno is every king, Ruby (red suits) and Olive (black suits) the queens, Remy every jack. `cards.py` draws them in two moods, calm and celebrating. Trump cards shimmer, bowers get a gold edge, and royalty leaps out of the frame when played.
 - Look: modern, elegant and flashy, easy to use on a phone. It must fit an iPhone screen without scrolling during play.
 - Show changes to the owner before replacing the live `index.html`.
 

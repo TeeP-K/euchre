@@ -9,4 +9,4 @@ Learn and play euchre in the browser: **https://teep-k.github.io/euchre/**
 - `source/firebase/database.rules.json` is who may read and write what online.
 
 To rebuild the game after a change: `python3 source/build.py`
-To redraw the characters: in `source/characters`, `gcc -O3 -march=native -ffast-math -o render render.c -lm` and then `python3 final.py 6`.
+To redraw the characters: in `source/characters`, `gcc -O3 -march=native -ffast-math -o render render.c -lm` and then `python3 final.py 6` for the players, or `python3 cards.py` for the card royalty.
