@@ -539,7 +539,7 @@ function tidy(x,h,N){const g=N.seat,rot=p=>(p-g+4)%4,at=a=>[0,1,2,3].map(i=>a[(i
    trick:x.trick.filter(t=>card(t.c)).map(t=>({p:seat(t.p),c:t.c})),tricks:at(x.tricks.map(num)),seen:x.seen.filter(card),say,pts:x.pts?{team:odd?1-x.pts.team:x.pts.team|0,n:num(x.pts.n),took:num(x.pts.took)}:null,w:seat(x.w),run:num(x.run),stick:!!x.stick,dn:x.dn|0,
    hands:at(x.cnt).map((n,i)=>i?Array(Math.min(6,num(n))).fill('x'):h.filter(card)),who,ch:at([4,1,2,3]),lvl:'med',net:true,hum:[0]};return X}catch(e){return null}}
 function quit(why){const N=NET;if(!N)return;NET=null;clearTimeout(timer);for(const f of N.off)try{f()}catch(e){}N.I.undisc(N.path+'/on/'+N.seat).catch?.(()=>{});N.I.set(N.role==='h'?N.path:N.path+'/p/'+N.seat,null).catch(()=>{});putLS('euchreNet',null);
- G=solo||fresh({});solo=null;busy=false;dealt=false;msg='';hist=[];hush();$('bn').innerHTML='';NS={v:'home',msg:why||''};picking=true;sel='net';if(view==='play')show('play',1)}
+ G=solo||fresh({});solo=null;busy=false;dealt=false;msg='';hist=[];hush();$('bn').innerHTML='';NS={v:'home',msg:why||''};picking=true;sel=why?'net':null;if(view==='play')show('play',1)}
 async function busyDo(f){NS={...NS,msg:'',busy:true};setup();try{await f();NS={v:'home'}}catch(e){const m=e.message;NS={...NS,busy:false,msg:m==='none'?'There’s no game with that code. Check it with your friend.':m==='full'?'That game already has four players.':m==='gone'?'That game has ended.':'Couldn’t connect. Online play needs the internet, and it only works at the game’s web link.'}}setup()}
 const nmv=()=>{const v=($('nm')?.value||'').trim().replace(/\s+/g,' ').slice(0,14);if(!v){$('nm')?.focus();NS.msg='Type your name first.';setup();$('nm').focus();return''}putLS('euchreName',v);return v};
 const NETUI={
@@ -672,7 +672,7 @@ function plan(wait=0){clearTimeout(timer);if(NET?.role==='g')return;const on=NET
  if(!/bid|play|discard/.test(G.phase)||G.turn===0)return;const hum=(G.hum||[0]).includes(G.turn);if(hum&&!NET.away(G.turn))return;
  timer=setTimeout(()=>{ai(G);go()},hum?14000:Math.max(wait+(G.phase==='play'?900:1050),left))}
 const act=fn=>{hist.push(JSON.stringify(G));G.began=true;if(hist.length>40)hist.shift();msg='';tip=null;fn();alone=false;go()};
-function show(v,push){view=v;if(v==='play'&&picking){sel=null;setup()}if(v==='scores'){wipe=false;scores()}for(const x of['learn','play','rules','scores','setup']){$(x).hidden=x==='setup'?!(v==='play'&&picking):x==='play'?v!=='play'||picking:x!==v;if(x!=='setup')$('n-'+x).setAttribute('aria-current',x===v)}
+function show(v,push){view=v;if(v==='play'&&picking){if(sel!=='net')sel=null;setup()}if(v==='scores'){wipe=false;scores()}for(const x of['learn','play','rules','scores','setup']){$(x).hidden=x==='setup'?!(v==='play'&&picking):x==='play'?v!=='play'||picking:x!==v;if(x!=='setup')$('n-'+x).setAttribute('aria-current',x===v)}
  if(push)try{location.hash=v}catch(e){}
  scrollTo(0,0);if(v!=='play'||picking)hush();if(v==='scores')loadBoard();if(v==='play'&&!picking){if(G.phase==='bid1'&&!Object.keys(G.say).length)dealt=true;was.cold=true;NET?(draw(),save()):go()}else{if(!NET)clearTimeout(timer);save()}$('tint').style.opacity=v==='play'&&!picking&&G?.trump?.55:0}
 const mine=o=>{if(NET?.role==='g')return NET.send(o);act(()=>move(G,0,o))};
@@ -706,7 +706,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.c)return tapCard(b);
  const a=d.a;if(!a)return;
  if(a==='snd'){G.snd=G.snd===false;if(!G.snd)hush();$('o-snd').checked=G.snd;save();draw();return sfx('win')}
- if(a==='setup'){picking=true;return show('play',1)}
+ if(a==='setup'){sel=null;picking=true;return show('play',1)}
  if(a==='back'){picking=false;sel=null;return show('play',1)}
  if(a==='board')return show('scores',1);
  if(a==='ranked'){picking=true;show('play',1);sel='med';return setup()}
