@@ -6,6 +6,8 @@
 - The Claude artifact copy can't reach Firebase, so test online play at the live link.
 
 **Decisions so far**
+- The game always opens on the main menu. The header has Menu on the left, and Rules on the right at the table.
+- One unfinished single-player game is kept per difficulty (`SV`, saved in `euchre1` in the browser). Leaving a game never costs anything. Starting a Medium game over counts the old one as a loss.
 - Tips and undo on Easy only. Only Medium games count on the leaderboard. Games with friends don't count.
 - Up to four people online; the computer plays empty seats.
 - Characters: 3D cartoon style (`final.py 6`). Bruno and Remy are male, Ruby and Olive are female, and their clothes match.
